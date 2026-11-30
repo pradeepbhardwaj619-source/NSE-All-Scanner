@@ -74,6 +74,99 @@ def resample_close(s, tf):
         return s.resample("M").last().dropna()
 
 
+HV_MIN_MULT = 2.0      # HV bar: volume >= 2x pichle 20 din ka average (app me aur sakht kar sakte ho)
+HV_LOOKBACK = 40       # HV bar pichle 40 candles ke andar
+HV_KEYS = ["HVB_Status", "HVB_Entry", "HVB_SL", "HVB_Risk", "HVB_BaseDays", "HVB_Depth", "HVB_Dist",
+           "HVB_DaysSinceHV", "HVB_HVMult",
+           "PB_MA", "PB_Touch", "PB_Pullback", "PB_Bull", "PB_Entry", "PB_SL", "PB_Risk",
+           "PB_DaysSinceHV", "PB_HVMult"]
+
+
+def hv_setups(d):
+    """High-volume bar ke baad 2 setups: (A) chhota base + breakout, (B) 20/50 DMA support pullback."""
+    out = {k: np.nan for k in HV_KEYS}
+    out["HVB_Status"] = ""
+    out["PB_MA"] = ""
+    n = len(d)
+    if n < 60:
+        return out
+    O, H, L, C, V = (d[k].values.astype(float) for k in ["Open", "High", "Low", "Close", "Volume"])
+    t = n - 1
+    sma = {20: pd.Series(C).rolling(20).mean().values, 50: pd.Series(C).rolling(50).mean().values}
+
+    hv = []  # (index, volume multiple), sabse naya pehle
+    for i in range(t - 2, max(21, t - HV_LOOKBACK) - 1, -1):
+        avg = V[i - 20:i].mean()
+        if avg > 0 and V[i] / avg >= HV_MIN_MULT and C[i] > O[i] and C[i] > C[i - 1]:
+            hv.append((i, V[i] / avg))
+    if not hv:
+        return out
+
+    # ---- (A) HV Base Breakout: base = HV ke agle din se
+    found = False
+    for i, mult in hv:                      # 1) aaj breakout (aaj ko chhod ke base)
+        if i > t - 4:
+            continue
+        ln = t - 1 - i
+        if ln > 30:
+            continue
+        bh, bl = H[i + 1:t].max(), L[i + 1:t].min()
+        depth = (bh / bl - 1) * 100
+        if bl < L[i] or depth > 25:
+            continue
+        if C[t] > bh:
+            out.update({"HVB_Status": "Breakout", "HVB_Entry": bh, "HVB_SL": bl,
+                        "HVB_Risk": (bh - bl) / bh * 100, "HVB_BaseDays": ln, "HVB_Depth": depth,
+                        "HVB_Dist": (bh / C[t] - 1) * 100, "HVB_DaysSinceHV": t - i, "HVB_HVMult": mult})
+            found = True
+            break
+    if not found:                           # 2) breakout ke kareeb (aaj bhi base ke andar)
+        for i, mult in hv:
+            if i > t - 3:
+                continue
+            ln = t - i
+            if ln > 30:
+                continue
+            bh, bl = H[i + 1:t + 1].max(), L[i + 1:t + 1].min()
+            depth = (bh / bl - 1) * 100
+            dist = (bh / C[t] - 1) * 100
+            if bl < L[i] or depth > 25 or dist > 8:
+                continue
+            out.update({"HVB_Status": "Near", "HVB_Entry": bh, "HVB_SL": bl,
+                        "HVB_Risk": (bh - bl) / bh * 100, "HVB_BaseDays": ln, "HVB_Depth": depth,
+                        "HVB_Dist": dist, "HVB_DaysSinceHV": t - i, "HVB_HVMult": mult})
+            break
+
+    # ---- (B) HV ke baad 20/50 DMA support par pullback, aaj support ke upar close
+    for i, mult in hv:
+        if i > t - 3:
+            continue
+        swing = L[i + 1:t + 1].min()
+        hi_since = H[i:t].max()
+        hit = None
+        for p in (20, 50):
+            m = sma[p][t]
+            if not np.isfinite(m) or not np.isfinite(sma[p][t - 5]) or m <= sma[p][t - 5]:
+                continue
+            if not np.isfinite(sma[p][i]) or C[i] <= sma[p][i]:
+                continue
+            touch = (L[t] / m - 1) * 100
+            if C[t] > m and -5 <= touch <= 3:
+                hit = (p, touch)
+                break
+        if hit is None:
+            continue
+        risk = (C[t] - swing) / C[t] * 100
+        if risk <= 0.2:
+            continue
+        out.update({"PB_MA": f"{hit[0]}DMA", "PB_Touch": hit[1],
+                    "PB_Pullback": (hi_since / L[t] - 1) * 100, "PB_Bull": int(C[t] > O[t]),
+                    "PB_Entry": C[t], "PB_SL": swing, "PB_Risk": risk,
+                    "PB_DaysSinceHV": t - i, "PB_HVMult": mult})
+        break
+    return out
+
+
 def fetch(tks):
     out = {}
     try:
@@ -163,6 +256,8 @@ def main():
                 "VolRatio": float(v.iloc[-1] / avg20) if avg20 > 0 else np.nan,
                 "Turnover(Cr)": float(price * v.tail(20).mean() / 1e7),
             }
+            row.update({k: (round(v, 2) if isinstance(v, float) and np.isfinite(v) else v)
+                        for k, v in hv_setups(d).items()})
             series = {"D": c, "W": resample_close(c, "W"), "M": resample_close(c, "M")}
             for tf, s in series.items():
                 row[f"RSI_{tf}"] = round(rsi(s), 1) if len(s) > 15 else np.nan
