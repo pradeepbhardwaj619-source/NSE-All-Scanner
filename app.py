@@ -128,6 +128,27 @@ bo_dist = sb.slider("Near = max distance to 20D high (%)", 1, 20, 5)
 low_on = sb.checkbox("Pehle 20D low bana ho (look back)", False)
 low_days = sb.slider("20D low kitne din ke andar bana (max)", 1, 60, 10)
 
+sb.subheader("🎯 Entry Setups (High Volume ke baad)")
+setup_mode = sb.selectbox(
+    "Setup filter",
+    ["Off", "HV Base Breakout", "HV Pullback (20/50 DMA support)", "Dono mein se koi"],
+    index=0,
+)
+hv_min = sb.slider("HV bar: volume kam se kam kitne x (20D avg se)", 2.0, 10.0, 3.0, 0.5)
+rr = sb.selectbox("Target R:R", [1.5, 2.0, 3.0], index=1)
+max_risk = sb.slider("Max risk % (entry se SL tak)", 3, 25, 15)
+hv_age = sb.slider("HV bar max kitne din purani", 5, 40, 30)
+sb.caption("HV Base Breakout")
+hvb_status_lbl = sb.selectbox("Base status", ["Breakout + Near", "Only Breakout", "Only Near"])
+hvb_days = sb.slider("Base kitne din ki (min, max)", 3, 30, (3, 25))
+hvb_depth = sb.slider("Base ki max depth %", 3, 25, 15)
+hvb_near = sb.slider("Near = entry se max kitna door %", 0.5, 8.0, 3.0, 0.5)
+sb.caption("HV Pullback")
+pb_ma = sb.multiselect("Support MA", ["20DMA", "50DMA"], default=["20DMA", "50DMA"])
+pb_touch = sb.slider("Low MA se max kitna upar tak (touch %)", 0.5, 3.0, 1.5, 0.5)
+pb_depth = sb.slider("Pullback min depth % (HV ke baad ke high se)", 0, 15, 3)
+pb_bull = sb.checkbox("Support candle bullish ho (close > open)", False)
+
 sb.subheader("Volume")
 vol_min = sb.number_input("Volume / 20D avg (min x)", 0.0, 50.0, 0.0, 0.1)
 
@@ -231,6 +252,32 @@ if low_on:
     else:
         st.warning("20D low data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
 
+HVB_STATUS = {"Breakout + Near": ["Breakout", "Near"], "Only Breakout": ["Breakout"], "Only Near": ["Near"]}
+hvb_f = pb_f = None
+if setup_mode != "Off":
+    if not all(c in f.columns for c in ["HVB_Status", "PB_MA", "HVB_Entry", "PB_Entry"]):
+        st.warning("Setup data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
+        setup_mode = "Off"
+if setup_mode != "Off":
+    use_hvb = setup_mode in ("HV Base Breakout", "Dono mein se koi")
+    use_pb = setup_mode in ("HV Pullback (20/50 DMA support)", "Dono mein se koi")
+    near_ok = (f["HVB_Status"] == "Breakout") | (f["HVB_Dist"] <= hvb_near)
+    hvb_ok = (f["HVB_Status"].isin(HVB_STATUS[hvb_status_lbl]) & (f["HVB_HVMult"] >= hv_min)
+              & f["HVB_BaseDays"].between(*hvb_days) & (f["HVB_Depth"] <= hvb_depth)
+              & (f["HVB_DaysSinceHV"] <= hv_age) & (f["HVB_Risk"] <= max_risk) & near_ok)
+    pb_ok = (f["PB_MA"].isin(pb_ma) & (f["PB_HVMult"] >= hv_min) & (f["PB_DaysSinceHV"] <= hv_age)
+             & (f["PB_Touch"] <= pb_touch) & (f["PB_Pullback"] >= pb_depth)
+             & (f["PB_Risk"] <= max_risk) & ((f["PB_Bull"] == 1) | (not pb_bull)))
+    keep = pd.Series(False, index=f.index)
+    if use_hvb:
+        keep = keep | hvb_ok
+    if use_pb:
+        keep = keep | pb_ok
+    hvb_f = (hvb_ok & keep) if use_hvb else pd.Series(False, index=f.index)
+    pb_f = (pb_ok & keep) if use_pb else pd.Series(False, index=f.index)
+    f = f[keep]
+    hvb_f, pb_f = hvb_f.loc[f.index], pb_f.loc[f.index]
+
 if vol_min > 0:
     f = f[f["VolRatio"] >= vol_min]
 
@@ -306,8 +353,35 @@ if len(f):
         st.caption("Har stock ka ek hi 'primary' sector ginta hai: pehle core sector index (jaise Pharma, IT, Banks), "
                    "nahi mila to sabse chhota thematic index. Isliye Reliance jaise multi-index stocks double nahi gine jate.")
 
+if setup_mode != "Off" and hvb_f is not None:
+    hvb_f, pb_f = hvb_f.loc[f.index], pb_f.loc[f.index]
+    f["Setup Type"] = np.select(
+        [hvb_f & pb_f, hvb_f & (f["HVB_Status"] == "Breakout"), hvb_f, pb_f],
+        ["HV Base + Pullback", "HV Base Breakout", "HV Base Near", "HV Pullback " + f["PB_MA"].astype(str)],
+        default="-")
+    f["Entry"] = np.where(hvb_f, f["HVB_Entry"], np.where(pb_f, f["PB_Entry"], np.nan)).round(2)
+    f["SL"] = np.where(hvb_f, f["HVB_SL"], np.where(pb_f, f["PB_SL"], np.nan)).round(2)
+    f["Risk %"] = ((f["Entry"] - f["SL"]) / f["Entry"] * 100).round(1)
+    f["Target"] = (f["Entry"] + rr * (f["Entry"] - f["SL"])).round(2)
+    f["To Entry %"] = ((f["Entry"] / f["Price"] - 1) * 100).round(1)
+    f["HV days ago"] = np.where(hvb_f, f["HVB_DaysSinceHV"], f["PB_DaysSinceHV"])
+    f["HV x"] = np.where(hvb_f, f["HVB_HVMult"], f["PB_HVMult"]).round(1)
+
+    def _detail(r, hb, pb):
+        parts = []
+        if hb:
+            tail = "breakout aaj" if r["HVB_Status"] == "Breakout" else f"entry se {r['HVB_Dist']:.1f}% neeche"
+            parts.append(f"Base {int(r['HVB_BaseDays'])}d, depth {r['HVB_Depth']:.1f}%, {tail}")
+        if pb:
+            parts.append(f"{r['PB_MA']} support, touch {r['PB_Touch']:+.1f}%, pullback {r['PB_Pullback']:.1f}%")
+        return " | ".join(parts)
+
+    f["Setup Detail"] = [_detail(r, h, p) for (_, r), h, p in zip(f.iterrows(), hvb_f.values, pb_f.values)]
+
 f["Sector"] = f["Stock"].map(sector_of).fillna("Unmapped")
 cols = ["Stock", "Sector"] + (["Beating Indices", "Index Rank"] if sec_on else []) + (["Series"] if "Series" in f.columns else []) + ["Price"]
+if setup_mode != "Off" and "Setup Type" in f.columns:
+    cols += ["Setup Type", "Entry", "SL", "Risk %", "Target", "To Entry %", "HV days ago", "HV x", "Setup Detail"]
 if "Brk" in f.columns:
     f["Setup"] = np.where(f["Brk"] == 1, "Breakout", np.where(f["DistBO"] <= bo_dist, "Near", "-"))
     cols += ["High20D", "DistBO", "BreakLevel", "Setup"]
@@ -333,6 +407,10 @@ st.dataframe(show, use_container_width=True, height=700, hide_index=True)
 st.download_button("⬇️ CSV download", show.to_csv(index=False), "scan.csv")
 st.caption(f"RS Prev = {cmp_label} ka RS rating. RS Chg = RS 3M minus RS Prev (jaise 60 se 80 = +20, Rising).")
 st.caption("20D High = last 20 candles (aaj ki candle ke saath) ka sabse high, TradingView ke 20 period Donchian upper jaisa. Dist to 20D High % = price us high se kitna neeche hai (0 = high par).")
+st.caption("Entry Setups: HV bar = bullish bar jiska volume pichle 20 din ke average se kai guna zyada tha. "
+           "HV Base Breakout: HV ke baad ka chhota base; Entry = base ka high, SL = base ka low. "
+           "HV Pullback: HV ke baad price 20/50 DMA ke paas aaya aur aaj usse upar close hua; Entry = aaj ka close, SL = HV ke baad ka swing low. "
+           "Target = Entry + R:R x (Entry - SL). To Entry % = entry level price se kitna door (minus = price entry ke upar).")
 st.caption("Days since 20D Low = pichli baar kitne din pehle stock ne naya 20D low banaya (0 = aaj). 20D Low (SL) = last 20 din ka sabse low. Risk to 20D Low % = 20D High par entry aur 20D Low par SL ka gap.")
 st.caption("Prev 20D High = aaj ko chhod ke pichle 20 din ka high (breakout level). Setup = Breakout jab price ne is level ko paar kiya, Near jab breakout nahi hua par 20D High ke paas hai.")
 st.caption("EMA columns = price EMA se kitne % door hai (+ matlab EMA ke upar). Market cap sirf top 1500 liquid stocks ka hai. Nayi listing (3 mahine se kam) ka RS nahi banta.")
