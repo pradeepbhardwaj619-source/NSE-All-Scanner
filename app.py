@@ -1,9 +1,16 @@
 import numpy as np
 import pandas as pd
 import streamlit as st
+import yfinance as yf
+
+try:
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+    PLOTLY_OK = True
+except Exception:
+    PLOTLY_OK = False
 
 st.set_page_config(page_title="My Stock Scanner", layout="wide")
-st.title("📊 My Stock Scanner")
 
 EMA_PERIODS = {"D": [20, 50, 200], "W": [10, 20, 50], "M": [10, 20]}
 UNIVERSES = ["Nifty 50", "Nifty 100", "Nifty 500", "Nifty Total Market", "All NSE"]
@@ -79,6 +86,190 @@ def sector_table(data, smap, bench, method, min_n):
     return out, skipped
 
 
+STAGES = ["1 Base", "1 Late (MA ke upar)", "2 Advancing", "2 Weakening", "3 Top", "4 Decline"]
+
+
+def add_stage(f, flat, weak_n):
+    """Weinstein stage, 200 DMA ke slope + price se. Stage 2 me warning bhi gine jate hain."""
+    f = f.copy()
+    s, ctx, d = f["SMA200_S20"], f["SMA200_Ctx"], f["SMA200_Dist"]
+    na = s.isna() | ctx.isna() | d.isna()
+    above = d > 0
+    rising, falling = s > flat, s < -flat
+    flatm = ~rising & ~falling
+    came_up = ctx >= 0                      # 200DMA pehle badh raha tha (to flat hona = Stage 3)
+    w1 = f["SMA50_Dist"] < 0                # price 50DMA ke neeche
+    w2 = f["SMA50_S10"] < 0                 # 50DMA gir raha
+    w3 = (ctx > 0) & (s < 0.5 * ctx / 3)    # 200DMA ki raftaar aadhi se kam (slow ho raha)
+    w4 = (f["MRS"] < 0) if "MRS" in f.columns else pd.Series(False, index=f.index)   # RS line negative
+    n_warn = w1.astype(int) + w2.astype(int) + w3.astype(int) + w4.astype(int)
+    f["Stage"] = np.select(
+        [na, above & rising & (n_warn >= weak_n), above & rising, falling,
+         (~above & rising) | (flatm & came_up), flatm & ~came_up & above, flatm & ~came_up],
+        ["n/a", "2 Weakening", "2 Advancing", "4 Decline", "3 Top", "1 Late (MA ke upar)", "1 Base"],
+        default="n/a")
+    names = ["Close < 50DMA", "50DMA gir raha", "200DMA slow ho raha", "RS line negative"]
+    flags = zip(w1.values, w2.values, w3.values, w4.values)
+    f["Stage Warnings"] = [
+        ", ".join(n for n, x in zip(names, fl) if x) if st_.startswith("2") else ""
+        for st_, fl in zip(f["Stage"].values, flags)
+    ]
+    return f
+
+
+STAGE_COLORS = {"2 Advancing": "#00d4aa", "2 Weakening": "#f7b955", "1 Late (MA ke upar)": "#4cc9f0",
+                "1 Base": "#8892b0", "3 Top": "#ff9f43", "4 Decline": "#ff5c7a", "n/a": "#4a5568"}
+STAGE_BADGE = {"2 Advancing": "🟢 2 Advancing", "2 Weakening": "🟠 2 Weakening", "1 Late (MA ke upar)": "🔵 1 Late",
+               "1 Base": "⚪ 1 Base", "3 Top": "🟡 3 Top", "4 Decline": "🔴 4 Decline", "n/a": "—"}
+UP, DOWN = "#00d4aa", "#ff5c7a"
+
+CSS = """
+<style>
+.stApp { background: radial-gradient(1100px 560px at 8% -8%, #16264a 0%, #0b1220 58%); }
+section[data-testid="stSidebar"] { background: #0e1626; border-right: 1px solid #1e2a44; }
+.hero { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px;
+        border-radius:18px; margin-bottom:14px; box-shadow:0 10px 30px rgba(29,78,216,.28);
+        background: linear-gradient(120deg,#0f766e 0%,#1d4ed8 55%,#7c3aed 100%); }
+.hero-t { font-size:1.5rem; font-weight:800; color:#fff; letter-spacing:.2px; }
+.hero-s { color:rgba(255,255,255,.82); font-size:.82rem; margin-top:2px; }
+.pill { background:rgba(255,255,255,.16); color:#fff; padding:6px 12px; border-radius:999px;
+        font-size:.76rem; white-space:nowrap; }
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:4px 0 14px; }
+.kpi { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08); border-left:4px solid var(--accent);
+       border-radius:14px; padding:12px 14px; }
+.kpi-l { font-size:.7rem; text-transform:uppercase; letter-spacing:.09em; color:#8fa3c7; }
+.kpi-v { font-size:1.65rem; font-weight:800; color:#fff; line-height:1.15; margin-top:2px; }
+.kpi-s { font-size:.74rem; color:#9fb0d0; margin-top:2px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.chip { background:rgba(255,209,102,.12); border:1px solid rgba(255,209,102,.45); color:#ffd166;
+        padding:4px 10px; border-radius:999px; font-size:.76rem; font-weight:700; }
+.stock-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 6px; }
+.stock-head .name { font-size:1.3rem; font-weight:800; color:#fff; margin-right:4px; }
+.tag { padding:3px 10px; border-radius:999px; font-size:.74rem; font-weight:700;
+       background:rgba(255,255,255,.09); color:#dbe6ff; }
+button[data-baseweb="tab"] { font-weight:700; }
+</style>
+"""
+
+
+def kpi_cards(items):
+    html = '<div class="kpi-grid">' + "".join(
+        f'<div class="kpi" style="--accent:{c}"><div class="kpi-l">{l}</div>'
+        f'<div class="kpi-v">{v}</div><div class="kpi-s">{s}</div></div>' for l, v, s, c in items) + "</div>"
+    st.markdown(html, unsafe_allow_html=True)
+
+
+def parse_spark(x):
+    if not isinstance(x, str) or not x:
+        return None
+    try:
+        return [float(v) for v in x.split()]
+    except ValueError:
+        return None
+
+
+def style_fig(fig, height):
+    fig.update_layout(template="plotly_dark", height=height, margin=dict(l=8, r=8, t=30, b=8),
+                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                      legend=dict(orientation="h", y=-0.12), font=dict(size=12))
+    return fig
+
+
+def fig_sector_bars(tbl, selected, bench):
+    t = tbl.sort_values("Excess pp")
+    colors = [UP if v > 0 else DOWN for v in t["Excess pp"]]
+    widths = [3 if n in selected else 0 for n in t["Index"]]
+    names = [n.replace("NIFTY ", "").title() for n in t["Index"]]
+    fig = go.Figure(go.Bar(
+        x=t["Excess pp"], y=names, orientation="h",
+        marker=dict(color=colors, line=dict(color="#ffd166", width=widths)),
+        text=[f"{v:+.1f}" for v in t["Excess pp"]], textposition="outside",
+        customdata=t[["Ret 3M %", "Stocks beating %"]].values,
+        hovertemplate="<b>%{y}</b><br>Excess: %{x:+.1f} pp<br>3M: %{customdata[0]:.1f}%<br>Stocks beating: %{customdata[1]:.0f}%<extra></extra>"))
+    fig.add_vline(x=0, line_color="#8892b0", line_width=1)
+    fig.update_xaxes(title=f"3M excess vs {bench} (pp)", zeroline=False)
+    return style_fig(fig, max(340, 24 * len(t) + 60))
+
+
+def fig_treemap(g):
+    fig = go.Figure(go.Treemap(
+        labels=list(g.index), parents=[""] * len(g), values=list(g["Stocks"]),
+        marker=dict(colors=list(g["AvgRS"]), colorscale=[[0, DOWN], [0.5, "#f7b955"], [1, UP]],
+                    cmin=50, cmax=95, colorbar=dict(title="Avg RS")),
+        texttemplate="<b>%{label}</b><br>%{value} stocks", textfont=dict(size=14),
+        hovertemplate="<b>%{label}</b><br>%{value} stocks<br>Avg RS %{color:.0f}<extra></extra>"))
+    return style_fig(fig, 380)
+
+
+def fig_stage_donut(vc):
+    fig = go.Figure(go.Pie(
+        labels=list(vc.index), values=list(vc.values), hole=0.62, sort=False,
+        marker=dict(colors=[STAGE_COLORS.get(k, "#4a5568") for k in vc.index]),
+        textinfo="label+value", textfont=dict(size=12)))
+    fig.update_layout(showlegend=False)
+    return style_fig(fig, 340)
+
+
+def fig_scatter(f, rs_col):
+    fig = go.Figure()
+    sizes = (f["VolRatio"].clip(0.5, 4).fillna(1) * 7 + 5)
+    order = [s for s in STAGES + ["n/a"] if s in set(f["Stage"])] if "Stage" in f.columns else [None]
+    for stg in order:
+        m = f if stg is None else f[f["Stage"] == stg]
+        fig.add_trace(go.Scatter(
+            x=m[rs_col], y=m["DistBO"], mode="markers", name=stg or "Stocks",
+            marker=dict(size=sizes.loc[m.index], color=STAGE_COLORS.get(stg, UP), opacity=0.85, line=dict(width=0)),
+            text=m["Stock"], customdata=m["Sector"],
+            hovertemplate="<b>%{text}</b><br>%{customdata}<br>RS %{x:.0f} | to high %{y:.1f}%<extra></extra>"))
+    fig.add_hline(y=0, line_color="#ffd166", line_dash="dot", annotation_text="20D high", annotation_position="top left")
+    fig.add_vline(x=80, line_color="#8892b0", line_dash="dot")
+    fig.update_xaxes(title="RS rating (3M)", range=[min(60, float(f[rs_col].min()) - 2), 100])
+    fig.update_yaxes(title="20D high se doori % (upar = breakout zone)", range=[25, -6])
+    return style_fig(fig, 460)
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def get_ohlc(sym):
+    try:
+        d = yf.download(sym + ".NS", period="2y", progress=False, auto_adjust=False)
+    except Exception:
+        return None
+    if d is None or d.empty:
+        return None
+    if isinstance(d.columns, pd.MultiIndex):
+        d.columns = d.columns.get_level_values(0)
+    d = d[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+    d.index = pd.to_datetime(d.index).tz_localize(None)
+    return d
+
+
+def fig_stock(d, row):
+    d = d.copy()
+    for p in (20, 50, 200):
+        d[f"SMA{p}"] = d["Close"].rolling(p).mean()
+    d["H20"] = d["High"].rolling(20).max()
+    d["L20"] = d["Low"].rolling(20).min()
+    v = d.tail(170)
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.78, 0.22], vertical_spacing=0.03)
+    fig.add_trace(go.Candlestick(x=v.index, open=v["Open"], high=v["High"], low=v["Low"], close=v["Close"],
+                                 increasing_line_color=UP, decreasing_line_color=DOWN, name="Price"), row=1, col=1)
+    for col, nm, colr, w in [("SMA20", "20 DMA", "#4cc9f0", 1.2), ("SMA50", "50 DMA", "#f7b955", 1.4),
+                             ("SMA200", "200 DMA", "#a78bfa", 1.8), ("H20", "20D High", "rgba(255,209,102,.55)", 1),
+                             ("L20", "20D Low", "rgba(255,92,122,.45)", 1)]:
+        fig.add_trace(go.Scatter(x=v.index, y=v[col], name=nm, mode="lines", line=dict(width=w, color=colr)), row=1, col=1)
+    up = (v["Close"] >= v["Open"]).values
+    fig.add_trace(go.Bar(x=v.index, y=v["Volume"], marker_color=[UP if u_ else DOWN for u_ in up],
+                         name="Volume", opacity=0.7, showlegend=False), row=2, col=1)
+    for key, nm, colr in [("Entry", "Entry", UP), ("SL", "SL", DOWN), ("Target", "Target", "#4cc9f0")]:
+        val = row.get(key) if hasattr(row, "get") else None
+        if val is not None and pd.notna(val):
+            fig.add_hline(y=float(val), line_color=colr, line_dash="dash", annotation_text=f"{nm} {float(val):,.1f}",
+                          annotation_position="right", row=1, col=1)
+    fig.update_xaxes(rangeslider_visible=False, rangebreaks=[dict(bounds=["sat", "mon"])])
+    return style_fig(fig, 600)
+
+
+
 TOP_OPTS = {"Top 1": 1, "Top 2": 2, "Top 3": 3, "Top 4": 4, "Top 5": 5, "Top 7": 7,
             "Top 10": 10, "Sab (jo beat kar rahe)": 999}
 
@@ -88,7 +279,10 @@ except FileNotFoundError:
     st.error("data.csv nahi mila. GitHub > Actions > 'Update Data' > Run workflow chalao.")
     st.stop()
 
-st.caption(f"Data last updated: {updated}")
+st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(f'<div class="hero"><div><div class="hero-t">📊 My Stock Scanner</div>'
+            f'<div class="hero-s">RS · Sector · Setups · Stage</div></div>'
+            f'<div class="pill">🕒 {updated}</div></div>', unsafe_allow_html=True)
 
 sb = st.sidebar
 sb.header("Filters")
@@ -108,6 +302,25 @@ sb.subheader("RS Trend (Rising / Declining)")
 cmp_label = sb.selectbox("Compare RS with", list(CMP.keys()))
 rs_trend = sb.selectbox("RS Trend filter", ["All", "Rising", "Declining"])
 rs_thr = sb.slider("Rising / Declining = RS change of at least (points)", 1, 30, 5)
+
+sb.subheader("📈 Weinstein RS Line (Mansfield)")
+wein_mode = sb.selectbox(
+    "RS line filter",
+    ["Off",
+     "RS line zero ke upar (MRS > 0)",
+     "Fresh cross: zero ke neeche se upar",
+     "RS line uptrend (MRS > 0 aur badh raha)",
+     "Avoid: RS line downtrend (MRS gir raha)",
+     "Killer: Breakout + Fresh RS cross",
+     "Look out below: naya 20D low + MRS < 0"],
+    index=0,
+)
+wein_weeks = sb.slider("Fresh cross: pichle kitne hafte me", 1, 13, 4)
+
+sb.subheader("📊 Stage Analysis (200 DMA slope)")
+stage_sel = sb.multiselect("Stage chuno (khaali = filter off)", STAGES, default=[])
+stage_flat = sb.slider("200DMA 'flat' = 20 din ka badlav ±% ke andar", 0.2, 2.0, 0.5, 0.1)
+stage_weak_n = sb.slider("Stage 2 'weakening' = kam se kam kitne warning", 1, 4, 2)
 
 sb.subheader("RSI")
 rsi_d = sb.slider("RSI Daily", 0, 100, (0, 100))
@@ -188,10 +401,10 @@ except FileNotFoundError:
     if sec_on:
         st.warning("sector_map.csv repo me nahi mili. Use upload karo. Tab tak sector filter band hai.")
     sec_on = False
-if sec_on:
+if smap is not None:
     sec_tbl, sec_skipped = sector_table(df, smap, sec_bench, sec_method, sec_min_n)
     beating = sec_tbl[sec_tbl["Excess pp"] > 0] if len(sec_tbl) else sec_tbl
-    sel_names = beating.head(TOP_OPTS[sec_top_lbl])["Index"].tolist() if len(beating) else []
+    sel_names = beating.head(TOP_OPTS[sec_top_lbl])["Index"].tolist() if (sec_on and len(beating)) else []
     rank_of = {n: i + 1 for i, n in enumerate(sel_names)}
     ssel = smap[smap["Index"].isin(sel_names)].copy()
     ssel["rank"] = ssel["Index"].map(rank_of)
@@ -252,6 +465,35 @@ if low_on:
     else:
         st.warning("20D low data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
 
+if wein_mode != "Off":
+    if "MRS" not in f.columns:
+        st.warning("RS line (MRS) data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
+    else:
+        fresh = (f["MRS_WeeksPos"] >= 1) & (f["MRS_WeeksPos"] <= wein_weeks)
+        if wein_mode.startswith("RS line zero"):
+            f = f[f["MRS"] > 0]
+        elif wein_mode.startswith("Fresh"):
+            f = f[fresh]
+        elif wein_mode.startswith("RS line uptrend"):
+            f = f[(f["MRS"] > 0) & (f["MRS_Chg4"] > 0)]
+        elif wein_mode.startswith("Avoid"):
+            f = f[~(f["MRS_Chg4"] < 0)]
+        elif wein_mode.startswith("Killer"):
+            brk_now = (f["Brk"] == 1) if "Brk" in f.columns else pd.Series(False, index=f.index)
+            if "HVB_Status" in f.columns:
+                brk_now = brk_now | (f["HVB_Status"] == "Breakout")
+            f = f[brk_now & fresh]
+        elif wein_mode.startswith("Look out"):
+            if "DaysSinceLow" in f.columns:
+                f = f[(f["DaysSinceLow"] == 0) & (f["MRS"] < 0)]
+
+if "SMA200_S20" in f.columns:
+    f = add_stage(f, stage_flat, stage_weak_n)
+    if stage_sel:
+        f = f[f["Stage"].isin(stage_sel)]
+elif stage_sel:
+    st.warning("Stage data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
+
 HVB_STATUS = {"Breakout + Near": ["Breakout", "Near"], "Only Breakout": ["Breakout"], "Only Near": ["Near"]}
 hvb_f = pb_f = None
 if setup_mode != "Off":
@@ -293,66 +535,6 @@ if series_sel:
 f = f[f["Price"].between(price_min, price_max)]
 f = f.sort_values(rs_col, ascending=False).copy()
 
-if sec_on:
-    n_beat = int((sec_tbl["Excess pp"] > 0).sum()) if len(sec_tbl) else 0
-    if n_beat == 0:
-        st.warning(f"Abhi koi bhi index {sec_bench} ko 3M me beat nahi kar raha, isliye sector filter se koi stock nahi aayega.")
-    else:
-        st.info(f"🏭 {len(sec_tbl)} indices me se {n_beat} {sec_bench} ko beat kar rahe hain. "
-                f"Top {len(sel_names)} select hue: " + ", ".join(sel_names))
-    with st.expander("Sector RS table (3M)"):
-        if len(sec_tbl):
-            t_ = sec_tbl.copy()
-            beat_rank = {n: i + 1 for i, n in enumerate(sec_tbl.loc[sec_tbl["Excess pp"] > 0, "Index"])}
-            t_.insert(0, "Rank", t_["Index"].map(beat_rank).fillna("-"))
-            t_["Selected"] = t_["Index"].apply(lambda n: "✅" if n in sel_names else "")
-            st.dataframe(t_, use_container_width=True, hide_index=True)
-        if sec_skipped:
-            st.caption("Valid stocks kam hone se chhoote indices: " + ", ".join(sec_skipped))
-        matched = int(smap["Symbol"].isin(df["Stock"]).sum())
-        st.caption(
-            f"Excess pp = index ka 3M return minus {sec_bench} ka 3M return (percentage points). "
-            f"Index return us index ke stocks ke 3M return se banta hai ({sec_method}). "
-            f"Sector CSV ke {len(smap)} entries me se {matched} scanner data me mile. "
-            "Jo stock kisi bhi chune hue index me nahi hai (jaise Bank, IT, Pharma ke stocks, agar unka index CSV nahi diya), wo is filter me nahi aayega."
-        )
-
-st.success(f"{len(f)} stocks mile (total {len(df)} scanned)")
-
-if len(f):
-    f_sec = f.assign(Sector=f["Stock"].map(sector_of).fillna("Unmapped"))
-    g = f_sec.groupby("Sector").agg(
-        Stocks=("Stock", "count"),
-        AvgRS=(rs_col, "mean"),
-        Avg3M=("Ret3M", "mean"),
-        Top=("Stock", lambda s: ", ".join(list(s)[:6])),
-    )
-    g["Share %"] = (g["Stocks"] / len(f_sec) * 100).round(0)
-    g = g.sort_values(["Stocks", "AvgRS"], ascending=[False, False])
-    core_groups = set(smap.loc[smap["Core"] == 1, "Group"]) if smap is not None else set()
-    known = g[g.index.isin(core_groups)]
-    n_other = int(g.loc[~g.index.isin(core_groups), "Stocks"].sum())
-    if len(known):
-        top3 = [f"{i} ({int(r.Stocks)})" for i, r in known.head(3).iterrows()]
-        lead = known.iloc[0]
-        st.info(f"🔝 Is list me sabse zyada stocks **{known.index[0]}** sector se hain: "
-                f"{int(lead['Stocks'])} / {len(f_sec)} ({int(lead['Share %'])}%). "
-                f"Top 3: " + ", ".join(top3))
-        if len(f_sec) < 10:
-            st.caption("List chhoti hai (10 se kam stocks), isliye sector ka trend pakka nahi maanna.")
-    if n_other:
-        st.caption(f"{n_other} stocks ka asli sector pata nahi (sirf thematic index jaise Recent IPOs, Rural, MNC me hain, "
-                   "ya sector_map me nahi hain). Inhe upar ke sector ranking me nahi gina.")
-    with st.expander("📊 Sector-wise breakdown (is list ka)", expanded=True):
-        st.bar_chart(g["Stocks"])
-        bt = g.reset_index()[["Sector", "Stocks", "Share %", "AvgRS", "Avg3M", "Top"]].rename(
-            columns={"AvgRS": "Avg RS", "Avg3M": "Avg 3M %", "Top": "Top stocks (RS ke order me)"})
-        bt["Avg RS"] = bt["Avg RS"].round(0)
-        bt["Avg 3M %"] = bt["Avg 3M %"].round(1)
-        st.dataframe(bt, use_container_width=True, hide_index=True)
-        st.caption("Har stock ka ek hi 'primary' sector ginta hai: pehle core sector index (jaise Pharma, IT, Banks), "
-                   "nahi mila to sabse chhota thematic index. Isliye Reliance jaise multi-index stocks double nahi gine jate.")
-
 if setup_mode != "Off" and hvb_f is not None:
     hvb_f, pb_f = hvb_f.loc[f.index], pb_f.loc[f.index]
     f["Setup Type"] = np.select(
@@ -385,16 +567,33 @@ if setup_mode != "Off" and "Setup Type" in f.columns:
 if "Brk" in f.columns:
     f["Setup"] = np.where(f["Brk"] == 1, "Breakout", np.where(f["DistBO"] <= bo_dist, "Near", "-"))
     cols += ["High20D", "DistBO", "BreakLevel", "Setup"]
+if "MRS" in f.columns:
+    _pos = f["MRS"] > 0
+    _up = f["MRS_Chg4"] > 0
+    f["RS Line"] = np.select(
+        [f["MRS"].isna(),
+         (f["MRS_WeeksPos"] >= 1) & (f["MRS_WeeksPos"] <= wein_weeks),
+         _pos & _up, _pos & ~_up, ~_pos & _up],
+        ["-", "🚀 Fresh cross", "🟢 Positive, rising", "🟡 Positive, falling", "🟠 Negative, improving"],
+        default="🔴 Negative, falling")
 for extra in ["DaysSinceLow", "Low20D", "SwingRisk"]:
     if extra in f.columns:
         cols.append(extra)
+if "Stage" in f.columns:
+    cols += ["Stage", "Stage Warnings", "SMA200_S20"]
 cols += [rs_col]
+if "MRS" in f.columns:
+    cols += ["RS Line", "MRS", "MRS_Chg4", "MRS_WeeksPos"]
+    if "MRS_NewHigh" in f.columns:
+        f["RS 52W High"] = np.where(f["MRS_NewHigh"] == 1, "✅", "")
+        cols += ["RS 52W High"]
 if has_prev:
     cols += [prev_col, "RS Chg", "RS Trend"]
 cols += ["MCap(Cr)", "Turnover(Cr)", "VolRatio", "RSI_D", "RSI_W", "RSI_M"]
 cols += [f"EMA{p}_{tf}" for tf, ps in EMA_PERIODS.items() for p in ps]
 
 rename = {rs_col: "RS 3M", "VolRatio": "Vol x", "DistBO": "Dist to 20D High %", "BreakLevel": "Prev 20D High",
+          "SMA200_S20": "200DMA slope 20d %", "MRS": "MRS %", "MRS_Chg4": "MRS 4W chg", "MRS_WeeksPos": "Weeks above 0",
           "DaysSinceLow": "Days since 20D Low", "Low20D": "20D Low (SL)", "SwingRisk": "Risk to 20D Low %"}
 if has_prev:
     rename[prev_col] = "RS Prev"
@@ -403,18 +602,182 @@ show["Vol x"] = show["Vol x"].round(2)
 show["MCap(Cr)"] = show["MCap(Cr)"].round(0)
 show["Turnover(Cr)"] = show["Turnover(Cr)"].round(2)
 
-st.dataframe(show, use_container_width=True, height=700, hide_index=True)
-st.download_button("⬇️ CSV download", show.to_csv(index=False), "scan.csv")
-st.caption(f"RS Prev = {cmp_label} ka RS rating. RS Chg = RS 3M minus RS Prev (jaise 60 se 80 = +20, Rising).")
-st.caption("20D High = last 20 candles (aaj ki candle ke saath) ka sabse high, TradingView ke 20 period Donchian upper jaisa. Dist to 20D High % = price us high se kitna neeche hai (0 = high par).")
-st.caption("Entry Setups: HV bar = bullish bar jiska volume pichle 20 din ke average se kai guna zyada tha. "
-           "HV Base Breakout: HV ke baad ka chhota base; Entry = base ka high, SL = base ka low. "
-           "HV Pullback: HV ke baad price 20/50 DMA ke paas aaya aur aaj usse upar close hua; Entry = aaj ka close, SL = HV ke baad ka swing low. "
-           "Target = Entry + R:R x (Entry - SL). To Entry % = entry level price se kitna door (minus = price entry ke upar).")
-st.caption("Days since 20D Low = pichli baar kitne din pehle stock ne naya 20D low banaya (0 = aaj). 20D Low (SL) = last 20 din ka sabse low. Risk to 20D Low % = 20D High par entry aur 20D Low par SL ka gap.")
-st.caption("Prev 20D High = aaj ko chhod ke pichle 20 din ka high (breakout level). Setup = Breakout jab price ne is level ko paar kiya, Near jab breakout nahi hua par 20D High ke paas hai.")
-st.caption("EMA columns = price EMA se kitne % door hai (+ matlab EMA ke upar). Market cap sirf top 1500 liquid stocks ka hai. Nayi listing (3 mahine se kam) ka RS nahi banta.")
+# ======================= VISUAL OUTPUT =======================
+n_f = len(f)
+core_groups = set(smap.loc[smap["Core"] == 1, "Group"]) if smap is not None else set()
+g = pd.DataFrame()
+if n_f:
+    g = f.groupby("Sector").agg(Stocks=("Stock", "count"), AvgRS=(rs_col, "mean"), Avg3M=("Ret3M", "mean"),
+                                Top=("Stock", lambda s: ", ".join(list(s)[:6])))
+    g["Share %"] = (g["Stocks"] / n_f * 100).round(0)
+    g = g.sort_values(["Stocks", "AvgRS"], ascending=[False, False])
+known = g[g.index.isin(core_groups)] if len(g) else g
+n_other = int(g.loc[~g.index.isin(core_groups), "Stocks"].sum()) if len(g) else 0
 
+# ---- KPI cards
+kp = [("Stocks mile", n_f, f"{len(df)} me se", "#00d4aa")]
+if len(known):
+    lead = known.iloc[0]
+    kp.append(("Top sector", known.index[0].split(" (")[0][:22], f"{int(lead['Stocks'])} stocks · {int(lead['Share %'])}%", "#4cc9f0"))
+if "Brk" in f.columns:
+    brk_now = (f["Brk"] == 1)
+    if "HVB_Status" in f.columns:
+        brk_now = brk_now | (f["HVB_Status"] == "Breakout")
+    kp.append(("Breakout", int(brk_now.sum()), "20D high / HV base", "#ff9f43"))
+if "RS Line" in f.columns:
+    kp.append(("RS fresh cross", int((f["RS Line"] == "🚀 Fresh cross").sum()), f"pichle {wein_weeks} hafte", "#a78bfa"))
+if "Stage" in f.columns:
+    kp.append(("Stage 2", int((f["Stage"] == "2 Advancing").sum()), f"{int((f['Stage'] == '2 Weakening').sum())} weakening", "#34d399"))
+kpi_cards(kp)
+
+if sec_on:
+    if sel_names:
+        st.markdown('<div class="chips">' + "".join(f'<span class="chip">★ {n.replace("NIFTY ", "").title()}</span>' for n in sel_names)
+                    + "</div>", unsafe_allow_html=True)
+    elif sec_tbl is not None:
+        st.warning(f"Abhi koi bhi index {sec_bench} ko 3M me beat nahi kar raha, isliye sector filter se koi stock nahi aayega.")
+
+if not PLOTLY_OK:
+    st.warning("Charts ke liye requirements.txt me `plotly` line add karo, phir app Reboot karo.")
+
+t_stk, t_sec, t_map = st.tabs(["📋 Stocks", "🏭 Sectors", "🎯 Map"])
+
+# ---------------- Stocks tab ----------------
+with t_stk:
+    if n_f == 0:
+        st.info("Koi stock nahi mila. Sidebar ke filters thode dheele karo.")
+    else:
+        full_view = st.checkbox("Sab columns dikhao", False)
+        vis = show.copy()
+        if "Spark" in f.columns:
+            vis.insert(1, "60D", f["Spark"].map(parse_spark).values)
+        if "Stage" in vis.columns:
+            vis["Stage"] = vis["Stage"].map(STAGE_BADGE).fillna(vis["Stage"])
+        if "Setup" in vis.columns:
+            vis["Setup"] = vis["Setup"].map({"Breakout": "🔥 Breakout", "Near": "⚠️ Near"}).fillna("")
+        focus = ["Stock", "60D", "Price", "RS 3M", "RS Trend", "Stage", "RS Line", "Setup", "Dist to 20D High %", "Vol x", "Sector"]
+        if setup_mode != "Off" and "Setup Type" in vis.columns:
+            focus = ["Stock", "60D", "Price", "Setup Type", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
+        view = vis if full_view else vis[[c for c in focus if c in vis.columns]]
+        cc = st.column_config
+        cfg = {}
+        if "60D" in view.columns:
+            cfg["60D"] = cc.LineChartColumn("60D", width="small")
+        if "RS 3M" in view.columns:
+            cfg["RS 3M"] = cc.ProgressColumn("RS", min_value=0, max_value=100, format="%d")
+        if "Price" in view.columns:
+            cfg["Price"] = cc.NumberColumn("Price ₹", format="%.1f")
+        if "Dist to 20D High %" in view.columns:
+            cfg["Dist to 20D High %"] = cc.NumberColumn("To 20D high %", format="%.1f")
+        if "Vol x" in view.columns:
+            cfg["Vol x"] = cc.NumberColumn("Vol", format="%.1fx")
+        sel_row = None
+        try:
+            ev = st.dataframe(view, use_container_width=True, hide_index=True, height=480, column_config=cfg,
+                              on_select="rerun", selection_mode="single-row", key="stk_tbl")
+            rows_ = getattr(getattr(ev, "selection", None), "rows", None) or []
+            if rows_:
+                sel_row = view.iloc[rows_[0]]["Stock"]
+        except TypeError:
+            st.dataframe(view, use_container_width=True, hide_index=True, height=480, column_config=cfg)
+        st.download_button("⬇️ CSV", show.to_csv(index=False), "scan.csv")
+
+        # ---- stock chart
+        syms = f["Stock"].tolist()
+        if sel_row in syms and st.session_state.get("_last_sel") != sel_row:
+            st.session_state["chart_pick"] = sel_row
+            st.session_state["_last_sel"] = sel_row
+        if st.session_state.get("chart_pick") not in syms:
+            st.session_state["chart_pick"] = syms[0]
+        pick = st.selectbox("📈 Chart dekho", syms, key="chart_pick")
+        if PLOTLY_OK:
+            r_ = f[f["Stock"] == pick].iloc[0]
+            tags = [f"₹{r_['Price']:,.1f}", f"RS {int(r_[rs_col])}" if pd.notna(r_[rs_col]) else "", r_.get("Sector", "")]
+            if "Stage" in f.columns:
+                tags.append(STAGE_BADGE.get(r_["Stage"], r_["Stage"]))
+            if "RS Line" in f.columns:
+                tags.append(r_["RS Line"])
+            if "Setup Type" in f.columns and isinstance(r_.get("Setup Type"), str) and r_.get("Setup Type") != "-":
+                tags.append(r_["Setup Type"])
+            st.markdown(f'<div class="stock-head"><span class="name">{pick}</span>'
+                        + "".join(f'<span class="tag">{t}</span>' for t in tags if t) + "</div>", unsafe_allow_html=True)
+            ohlc = get_ohlc(pick)
+            if ohlc is None or len(ohlc) < 30:
+                st.info("Is stock ka chart data Yahoo se nahi aaya.")
+            else:
+                try:
+                    st.plotly_chart(fig_stock(ohlc, r_), use_container_width=True, config={"displayModeBar": False})
+                except Exception as e:
+                    st.caption(f"Chart nahi bana: {e}")
+
+# ---------------- Sectors tab ----------------
+with t_sec:
+    if sec_tbl is None or not len(sec_tbl):
+        st.info("sector_map.csv repo me upload karo, tab sector chart dikhega.")
+    elif PLOTLY_OK:
+        st.markdown(f"**Sector RS (3M) vs {sec_bench}**  · ★ pila border = select hue")
+        try:
+            st.plotly_chart(fig_sector_bars(sec_tbl, sel_names, sec_bench), use_container_width=True,
+                            config={"displayModeBar": False})
+        except Exception as e:
+            st.caption(f"Chart nahi bana: {e}")
+    if PLOTLY_OK and len(known):
+        st.markdown("**Is list ke stocks kis sector se (size = stocks, rang = avg RS)**")
+        try:
+            st.plotly_chart(fig_treemap(known), use_container_width=True, config={"displayModeBar": False})
+        except Exception as e:
+            st.caption(f"Chart nahi bana: {e}")
+    if n_other:
+        st.caption(f"{n_other} stocks ka asli sector pata nahi (thematic ya map me nahi), upar ke ranking me nahi gine.")
+    if len(g):
+        with st.expander("Sector-wise table"):
+            bt = g.reset_index()[["Sector", "Stocks", "Share %", "AvgRS", "Avg3M", "Top"]].rename(
+                columns={"AvgRS": "Avg RS", "Avg3M": "Avg 3M %", "Top": "Top stocks (RS ke order me)"})
+            bt["Avg RS"] = bt["Avg RS"].round(0)
+            bt["Avg 3M %"] = bt["Avg 3M %"].round(1)
+            st.dataframe(bt, use_container_width=True, hide_index=True)
+    if sec_tbl is not None and len(sec_tbl):
+        with st.expander("Sector RS table"):
+            t_ = sec_tbl.copy()
+            beat_rank = {n: i + 1 for i, n in enumerate(sec_tbl.loc[sec_tbl["Excess pp"] > 0, "Index"])}
+            t_.insert(0, "Rank", t_["Index"].map(beat_rank).fillna("-"))
+            t_["Selected"] = t_["Index"].apply(lambda n: "✅" if n in sel_names else "")
+            st.dataframe(t_, use_container_width=True, hide_index=True)
+            if sec_skipped:
+                st.caption("Valid stocks kam hone se chhoote indices: " + ", ".join(sec_skipped))
+
+# ---------------- Map tab ----------------
+with t_map:
+    if n_f == 0 or not PLOTLY_OK:
+        st.info("Map ke liye stocks aur plotly chahiye.")
+    else:
+        if "DistBO" in f.columns:
+            st.markdown("**RS vs 20D high se doori** · bada bubble = zyada volume")
+            try:
+                st.plotly_chart(fig_scatter(f, rs_col), use_container_width=True, config={"displayModeBar": False})
+            except Exception as e:
+                st.caption(f"Chart nahi bana: {e}")
+        if "Stage" in f.columns:
+            st.markdown("**Stage mix**")
+            try:
+                st.plotly_chart(fig_stage_donut(f["Stage"].value_counts()), use_container_width=True,
+                                config={"displayModeBar": False})
+            except Exception as e:
+                st.caption(f"Chart nahi bana: {e}")
+
+# ---------------- Samjho (sab explanation yahin) ----------------
+with st.expander("ℹ️ Columns ka matlab"):
+    st.markdown(
+        "- **RS** = 3M return ki ranking (1-99) chune hue universe me. **RS Chg** = pehle se badlav.\n"
+        "- **Sector RS** = index ke stocks ka 3M return minus benchmark. Pila border = select hue sectors.\n"
+        "- **Stage** (200 DMA ke slope se): 1 Base, 1 Late, 2 Advancing, 2 Weakening, 3 Top, 4 Decline.\n"
+        "- **RS Line / MRS** = stock/index ratio apne 52 hafte ke average se. 0 se upar = index se behtar.\n"
+        "- **To 20D high %** = price 20D high se kitna neeche (minus = upar).\n"
+        "- **Setup**: HV Base Breakout (Entry = base high, SL = base low) ya HV Pullback (Entry = close, SL = swing low). Target = Entry + R:R x risk.\n"
+        "- Market cap sirf top 1500 liquid stocks ka hai. 3 mahine se nayi listing ka RS nahi banta."
+    )
+    if "MRS_Bench" in df.columns and df["MRS_Bench"].notna().any():
+        st.caption(f"RS line benchmark: {df['MRS_Bench'].dropna().iloc[0]}")
 
 with st.expander("🔎 Kisi stock ke saare indices dekho"):
     q = st.text_input("Stock symbol (jaise RELIANCE)", "").strip().upper()
