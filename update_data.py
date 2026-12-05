@@ -167,6 +167,75 @@ def hv_setups(d):
     return out
 
 
+MRS_KEYS = ["MRS", "MRS_Chg4", "MRS_WeeksPos", "MRS_NewHigh"]
+
+
+def get_benchmark_weekly(data, members):
+    """Weinstein RS line ke liye benchmark (Nifty 500) ka weekly close.
+    Pehle Yahoo ka ^CRSLDX; na mile to Nifty 500 stocks ka equal-weight proxy."""
+    try:
+        b = yf.download("^CRSLDX", period="5y", progress=False, auto_adjust=False, threads=False)
+        if isinstance(b.columns, pd.MultiIndex):
+            b.columns = b.columns.get_level_values(0)
+        c = b["Close"].dropna()
+        c.index = pd.to_datetime(c.index).tz_localize(None)
+        if len(c) > 400:
+            return resample_close(c, "W"), "Yahoo ^CRSLDX (Nifty 500)"
+    except Exception as e:
+        print("Benchmark ^CRSLDX fail:", e)
+    mem = members.get("Nifty 500") or set()
+    closes = {t[:-3]: d["Close"] for t, d in data.items() if t[:-3] in mem}
+    if len(closes) < 20:
+        closes = {t[:-3]: d["Close"] for t, d in list(data.items())[:500]}
+    if len(closes) < 20:
+        return None, "none"
+    ret = pd.DataFrame(closes).pct_change().clip(-0.5, 0.5)
+    idx = (1 + ret.mean(axis=1, skipna=True).fillna(0)).cumprod()
+    return resample_close(idx, "W"), f"equal-weight proxy ({len(closes)} stocks)"
+
+
+def mrs_fields(sw, bw):
+    """Mansfield RS (Weinstein): (stock/benchmark) ratio apne 52 hafte ke average se kitna % upar/neeche.
+    0 = zero line. WeeksPos = lagatar kitne hafte zero ke upar (0 = abhi neeche)."""
+    out = {k: np.nan for k in MRS_KEYS}
+    if bw is None or len(sw) < 60:
+        return out
+    b = bw.reindex(sw.index.union(bw.index)).ffill().reindex(sw.index)
+    ratio = (sw / b).replace([np.inf, -np.inf], np.nan).dropna()
+    if len(ratio) < 60:
+        return out
+    mrs = ((ratio / ratio.rolling(52).mean() - 1) * 100).dropna()
+    if len(mrs) < 6:
+        return out
+    k = 0
+    for v in (mrs > 0).values[::-1]:
+        if not v:
+            break
+        k += 1
+    out["MRS"] = float(mrs.iloc[-1])
+    out["MRS_Chg4"] = float(mrs.iloc[-1] - mrs.iloc[-5])
+    out["MRS_WeeksPos"] = float(k)
+    out["MRS_NewHigh"] = float(ratio.iloc[-1] >= ratio.iloc[-52:].max() * 0.999)
+    return out
+
+
+def stage_fields(c):
+    """Stage analysis ke liye 200 DMA / 50 DMA ka slope aur price se doori (daily close)."""
+    out = {"SMA200_Dist": np.nan, "SMA200_S20": np.nan, "SMA200_Ctx": np.nan,
+           "SMA50_Dist": np.nan, "SMA50_S10": np.nan}
+    if len(c) < 285:
+        return out
+    s200 = c.rolling(200).mean().values
+    s50 = c.rolling(50).mean().values
+    last = float(c.iloc[-1])
+    out["SMA200_Dist"] = (last / s200[-1] - 1) * 100          # price 200DMA se kitna upar/neeche
+    out["SMA200_S20"] = (s200[-1] / s200[-21] - 1) * 100       # 200DMA ka pichle 20 din ka badlav
+    out["SMA200_Ctx"] = (s200[-21] / s200[-81] - 1) * 100      # usse pehle ke 60 din ka badlav (context)
+    out["SMA50_Dist"] = (last / s50[-1] - 1) * 100
+    out["SMA50_S10"] = (s50[-1] / s50[-11] - 1) * 100
+    return out
+
+
 def fetch(tks):
     out = {}
     try:
@@ -210,6 +279,9 @@ def main():
     missing = [t for t in tickers if t not in data]
     print("No data from Yahoo:", len(missing))
     print("Sample:", missing[:40])
+
+    bw, bsrc = get_benchmark_weekly(data, members)
+    print("RS line benchmark:", bsrc)
 
     rows = []
     short_hist = 0
@@ -259,6 +331,10 @@ def main():
             row.update({k: (round(v, 2) if isinstance(v, float) and np.isfinite(v) else v)
                         for k, v in hv_setups(d).items()})
             series = {"D": c, "W": resample_close(c, "W"), "M": resample_close(c, "M")}
+            row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in mrs_fields(series["W"], bw).items()})
+            row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in stage_fields(c).items()})
+            tail = c.iloc[-60:]
+            row["Spark"] = " ".join(f"{x:.1f}" for x in (tail / tail.iloc[0] * 100).values)   # sparkline: 60 din, start = 100
             for tf, s in series.items():
                 row[f"RSI_{tf}"] = round(rsi(s), 1) if len(s) > 15 else np.nan
                 for p in EMA_PERIODS[tf]:
@@ -273,6 +349,7 @@ def main():
             continue
 
     df = pd.DataFrame(rows)
+    df["MRS_Bench"] = bsrc
     print("Stocks processed:", len(df), "| too little history (<", MIN_CANDLES, "candles):", short_hist)
 
     lags = {"": "Ret3M", "_1W": "Ret3M_1W", "_2W": "Ret3M_2W", "_1M": "Ret3M_1M"}
