@@ -496,13 +496,11 @@ elif stage_sel:
 
 HVB_STATUS = {"Breakout + Near": ["Breakout", "Near"], "Only Breakout": ["Breakout"], "Only Near": ["Near"]}
 hvb_f = pb_f = None
-if setup_mode != "Off":
-    if not all(c in f.columns for c in ["HVB_Status", "PB_MA", "HVB_Entry", "PB_Entry"]):
-        st.warning("Setup data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
-        setup_mode = "Off"
-if setup_mode != "Off":
-    use_hvb = setup_mode in ("HV Base Breakout", "Dono mein se koi")
-    use_pb = setup_mode in ("HV Pullback (20/50 DMA support)", "Dono mein se koi")
+have_setup = all(c in f.columns for c in ["HVB_Status", "PB_MA", "HVB_Entry", "PB_Entry"])
+if setup_mode != "Off" and not have_setup:
+    st.warning("Setup data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
+    setup_mode = "Off"
+if have_setup:
     near_ok = (f["HVB_Status"] == "Breakout") | (f["HVB_Dist"] <= hvb_near)
     hvb_ok = (f["HVB_Status"].isin(HVB_STATUS[hvb_status_lbl]) & (f["HVB_HVMult"] >= hv_min)
               & f["HVB_BaseDays"].between(*hvb_days) & (f["HVB_Depth"] <= hvb_depth)
@@ -510,15 +508,14 @@ if setup_mode != "Off":
     pb_ok = (f["PB_MA"].isin(pb_ma) & (f["PB_HVMult"] >= hv_min) & (f["PB_DaysSinceHV"] <= hv_age)
              & (f["PB_Touch"] <= pb_touch) & (f["PB_Pullback"] >= pb_depth)
              & (f["PB_Risk"] <= max_risk) & ((f["PB_Bull"] == 1) | (not pb_bull)))
-    keep = pd.Series(False, index=f.index)
-    if use_hvb:
-        keep = keep | hvb_ok
-    if use_pb:
-        keep = keep | pb_ok
-    hvb_f = (hvb_ok & keep) if use_hvb else pd.Series(False, index=f.index)
-    pb_f = (pb_ok & keep) if use_pb else pd.Series(False, index=f.index)
-    f = f[keep]
-    hvb_f, pb_f = hvb_f.loc[f.index], pb_f.loc[f.index]
+    use_hvb = setup_mode in ("Off", "HV Base Breakout", "Dono mein se koi")
+    use_pb = setup_mode in ("Off", "HV Pullback (20/50 DMA support)", "Dono mein se koi")
+    hvb_f = hvb_ok if use_hvb else pd.Series(False, index=f.index)
+    pb_f = pb_ok if use_pb else pd.Series(False, index=f.index)
+    if setup_mode != "Off":
+        keep = hvb_f | pb_f
+        f = f[keep]
+        hvb_f, pb_f = hvb_f.loc[f.index], pb_f.loc[f.index]
 
 if vol_min > 0:
     f = f[f["VolRatio"] >= vol_min]
@@ -535,7 +532,7 @@ if series_sel:
 f = f[f["Price"].between(price_min, price_max)]
 f = f.sort_values(rs_col, ascending=False).copy()
 
-if setup_mode != "Off" and hvb_f is not None:
+if hvb_f is not None:
     hvb_f, pb_f = hvb_f.loc[f.index], pb_f.loc[f.index]
     f["Setup Type"] = np.select(
         [hvb_f & pb_f, hvb_f & (f["HVB_Status"] == "Breakout"), hvb_f, pb_f],
@@ -562,7 +559,7 @@ if setup_mode != "Off" and hvb_f is not None:
 
 f["Sector"] = f["Stock"].map(sector_of).fillna("Unmapped")
 cols = ["Stock", "Sector"] + (["Beating Indices", "Index Rank"] if sec_on else []) + (["Series"] if "Series" in f.columns else []) + ["Price"]
-if setup_mode != "Off" and "Setup Type" in f.columns:
+if "Setup Type" in f.columns:
     cols += ["Setup Type", "Entry", "SL", "Risk %", "Target", "To Entry %", "HV days ago", "HV x", "Setup Detail"]
 if "Brk" in f.columns:
     f["Setup"] = np.where(f["Brk"] == 1, "Breakout", np.where(f["DistBO"] <= bo_dist, "Near", "-"))
@@ -603,32 +600,77 @@ show["MCap(Cr)"] = show["MCap(Cr)"].round(0)
 show["Turnover(Cr)"] = show["Turnover(Cr)"].round(2)
 
 # ======================= VISUAL OUTPUT =======================
-n_f = len(f)
 core_groups = set(smap.loc[smap["Core"] == 1, "Group"]) if smap is not None else set()
-g = pd.DataFrame()
+
+
+def sector_groups(fx):
+    if not len(fx):
+        return pd.DataFrame(), pd.DataFrame(), 0
+    gg = fx.groupby("Sector").agg(Stocks=("Stock", "count"), AvgRS=(rs_col, "mean"), Avg3M=("Ret3M", "mean"),
+                                  Top=("Stock", lambda s: ", ".join(list(s)[:6])))
+    gg["Share %"] = (gg["Stocks"] / len(fx) * 100).round(0)
+    gg = gg.sort_values(["Stocks", "AvgRS"], ascending=[False, False])
+    return gg, gg[gg.index.isin(core_groups)], int(gg.loc[~gg.index.isin(core_groups), "Stocks"].sum())
+
+
+n_f = len(f)
+g, known, n_other = sector_groups(f)
+
+# ---- quick view masks (cards isi list se count karte hain)
+qmask = {}
 if n_f:
-    g = f.groupby("Sector").agg(Stocks=("Stock", "count"), AvgRS=(rs_col, "mean"), Avg3M=("Ret3M", "mean"),
-                                Top=("Stock", lambda s: ", ".join(list(s)[:6])))
-    g["Share %"] = (g["Stocks"] / n_f * 100).round(0)
-    g = g.sort_values(["Stocks", "AvgRS"], ascending=[False, False])
-known = g[g.index.isin(core_groups)] if len(g) else g
-n_other = int(g.loc[~g.index.isin(core_groups), "Stocks"].sum()) if len(g) else 0
+    if "Brk" in f.columns:
+        brk_now = (f["Brk"] == 1)
+        if "HVB_Status" in f.columns:
+            brk_now = brk_now | (f["HVB_Status"] == "Breakout")
+        qmask["breakout"] = brk_now
+    if pb_f is not None:
+        qmask["pullback"] = pb_f
+    if "RS Line" in f.columns:
+        qmask["fresh"] = (f["RS Line"] == "🚀 Fresh cross")
+    if "Stage" in f.columns:
+        qmask["stage2"] = (f["Stage"] == "2 Advancing")
+        qmask["weak"] = (f["Stage"] == "2 Weakening")
 
 # ---- KPI cards
 kp = [("Stocks mile", n_f, f"{len(df)} me se", "#00d4aa")]
 if len(known):
     lead = known.iloc[0]
     kp.append(("Top sector", known.index[0].split(" (")[0][:22], f"{int(lead['Stocks'])} stocks · {int(lead['Share %'])}%", "#4cc9f0"))
-if "Brk" in f.columns:
-    brk_now = (f["Brk"] == 1)
-    if "HVB_Status" in f.columns:
-        brk_now = brk_now | (f["HVB_Status"] == "Breakout")
-    kp.append(("Breakout", int(brk_now.sum()), "20D high / HV base", "#ff9f43"))
-if "RS Line" in f.columns:
-    kp.append(("RS fresh cross", int((f["RS Line"] == "🚀 Fresh cross").sum()), f"pichle {wein_weeks} hafte", "#a78bfa"))
-if "Stage" in f.columns:
-    kp.append(("Stage 2", int((f["Stage"] == "2 Advancing").sum()), f"{int((f['Stage'] == '2 Weakening').sum())} weakening", "#34d399"))
+if "breakout" in qmask:
+    kp.append(("Breakout", int(qmask["breakout"].sum()), "20D high / HV base", "#ff9f43"))
+if "pullback" in qmask:
+    kp.append(("Pullback", int(qmask["pullback"].sum()), "HV ke baad 20/50 DMA support", "#f472b6"))
+if "fresh" in qmask:
+    kp.append(("RS fresh cross", int(qmask["fresh"].sum()), f"pichle {wein_weeks} hafte", "#a78bfa"))
+if "stage2" in qmask:
+    kp.append(("Stage 2", int(qmask["stage2"].sum()), f"{int(qmask['weak'].sum())} weakening", "#34d399"))
 kpi_cards(kp)
+
+# ---- Quick view: cards ke neeche click karo, wahi stocks list me aa jayenge
+QV_LABEL = {"breakout": "🔥 Breakout", "pullback": "🔄 Pullback", "fresh": "🚀 RS fresh cross",
+            "stage2": "🟢 Stage 2", "weak": "🟠 Weakening"}
+qv_opts = ["all"] + [k for k in QV_LABEL if k in qmask]
+
+
+def _qv_fmt(k):
+    return "Sab" if k == "all" else f"{QV_LABEL[k]} ({int(qmask[k].sum())})"
+
+
+qv = "all"
+if len(qv_opts) > 1:
+    if hasattr(st, "pills"):
+        qv = st.pills("Quick view", qv_opts, format_func=_qv_fmt, selection_mode="single",
+                      default="all", key="qv", label_visibility="collapsed")
+    else:
+        qv = st.radio("Quick view", qv_opts, format_func=_qv_fmt, horizontal=True, key="qv",
+                      label_visibility="collapsed")
+    qv = qv or "all"
+if qv != "all" and qv in qmask:
+    f = f[qmask[qv]]
+    show = show.loc[f.index]
+    n_f = len(f)
+    g, known, n_other = sector_groups(f)
 
 if sec_on:
     if sel_names:
@@ -656,8 +698,11 @@ with t_stk:
         if "Setup" in vis.columns:
             vis["Setup"] = vis["Setup"].map({"Breakout": "🔥 Breakout", "Near": "⚠️ Near"}).fillna("")
         focus = ["Stock", "60D", "Price", "RS 3M", "RS Trend", "Stage", "RS Line", "Setup", "Dist to 20D High %", "Vol x", "Sector"]
-        if setup_mode != "Off" and "Setup Type" in vis.columns:
+        if "Setup Type" in vis.columns and (setup_mode != "Off" or qv == "pullback"):
             focus = ["Stock", "60D", "Price", "Setup Type", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
+        elif qv == "breakout":
+            focus = ["Stock", "60D", "Price", "Setup", "Prev 20D High", "Dist to 20D High %", "Vol x", "Setup Type",
+                     "Entry", "SL", "Target", "RS 3M", "Stage", "RS Line", "Sector"]
         view = vis if full_view else vis[[c for c in focus if c in vis.columns]]
         cc = st.column_config
         cfg = {}
@@ -671,6 +716,11 @@ with t_stk:
             cfg["Dist to 20D High %"] = cc.NumberColumn("To 20D high %", format="%.1f")
         if "Vol x" in view.columns:
             cfg["Vol x"] = cc.NumberColumn("Vol", format="%.1fx")
+        for _c in ("Entry", "SL", "Target", "Prev 20D High"):
+            if _c in view.columns:
+                cfg[_c] = cc.NumberColumn(_c, format="%.1f")
+        if "Risk %" in view.columns:
+            cfg["Risk %"] = cc.NumberColumn("Risk %", format="%.1f")
         sel_row = None
         try:
             ev = st.dataframe(view, use_container_width=True, hide_index=True, height=480, column_config=cfg,
