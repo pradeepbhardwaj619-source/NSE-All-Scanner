@@ -76,10 +76,11 @@ def resample_close(s, tf):
 
 HV_MIN_MULT = 2.0      # HV bar: volume >= 2x pichle 20 din ka average (app me aur sakht kar sakte ho)
 HV_LOOKBACK = 40       # HV bar pichle 40 candles ke andar
+HV_STRONG_BODY = 60    # strong body = candle ki body, high-low range ka kam se kam 60%
 HV_KEYS = ["HVB_Status", "HVB_Entry", "HVB_SL", "HVB_Risk", "HVB_BaseDays", "HVB_Depth", "HVB_Dist",
-           "HVB_DaysSinceHV", "HVB_HVMult",
+           "HVB_DaysSinceHV", "HVB_HVMult", "HVB_Body",
            "PB_MA", "PB_Touch", "PB_Pullback", "PB_Bull", "PB_Entry", "PB_SL", "PB_Risk",
-           "PB_DaysSinceHV", "PB_HVMult"]
+           "PB_DaysSinceHV", "PB_HVMult", "PB_Body"]
 
 
 def hv_setups(d):
@@ -98,13 +99,16 @@ def hv_setups(d):
     for i in range(t - 2, max(21, t - HV_LOOKBACK) - 1, -1):
         avg = V[i - 20:i].mean()
         if avg > 0 and V[i] / avg >= HV_MIN_MULT and C[i] > O[i] and C[i] > C[i - 1]:
-            hv.append((i, V[i] / avg))
+            rng_ = H[i] - L[i]
+            body = (C[i] - O[i]) / rng_ * 100 if rng_ > 0 else 100.0     # body = range ka kitna %
+            hv.append((i, V[i] / avg, body))
     if not hv:
         return out
+    hv.sort(key=lambda x: (x[2] < HV_STRONG_BODY, -x[0]))                 # strong body pehle, phir sabse naya
 
     # ---- (A) HV Base Breakout: base = HV ke agle din se
     found = False
-    for i, mult in hv:                      # 1) aaj breakout (aaj ko chhod ke base)
+    for i, mult, body in hv:                      # 1) aaj breakout (aaj ko chhod ke base)
         if i > t - 4:
             continue
         ln = t - 1 - i
@@ -117,11 +121,12 @@ def hv_setups(d):
         if C[t] > bh:
             out.update({"HVB_Status": "Breakout", "HVB_Entry": bh, "HVB_SL": bl,
                         "HVB_Risk": (bh - bl) / bh * 100, "HVB_BaseDays": ln, "HVB_Depth": depth,
-                        "HVB_Dist": (bh / C[t] - 1) * 100, "HVB_DaysSinceHV": t - i, "HVB_HVMult": mult})
+                        "HVB_Dist": (bh / C[t] - 1) * 100, "HVB_DaysSinceHV": t - i, "HVB_HVMult": mult,
+                        "HVB_Body": body})
             found = True
             break
     if not found:                           # 2) breakout ke kareeb (aaj bhi base ke andar)
-        for i, mult in hv:
+        for i, mult, body in hv:
             if i > t - 3:
                 continue
             ln = t - i
@@ -134,11 +139,12 @@ def hv_setups(d):
                 continue
             out.update({"HVB_Status": "Near", "HVB_Entry": bh, "HVB_SL": bl,
                         "HVB_Risk": (bh - bl) / bh * 100, "HVB_BaseDays": ln, "HVB_Depth": depth,
-                        "HVB_Dist": dist, "HVB_DaysSinceHV": t - i, "HVB_HVMult": mult})
+                        "HVB_Dist": dist, "HVB_DaysSinceHV": t - i, "HVB_HVMult": mult,
+                        "HVB_Body": body})
             break
 
     # ---- (B) HV ke baad 20/50 DMA support par pullback, aaj support ke upar close
-    for i, mult in hv:
+    for i, mult, body in hv:
         if i > t - 3:
             continue
         swing = L[i + 1:t + 1].min()
@@ -162,7 +168,7 @@ def hv_setups(d):
         out.update({"PB_MA": f"{hit[0]}DMA", "PB_Touch": hit[1],
                     "PB_Pullback": (hi_since / L[t] - 1) * 100, "PB_Bull": int(C[t] > O[t]),
                     "PB_Entry": C[t], "PB_SL": swing, "PB_Risk": risk,
-                    "PB_DaysSinceHV": t - i, "PB_HVMult": mult})
+                    "PB_DaysSinceHV": t - i, "PB_HVMult": mult, "PB_Body": body})
         break
     return out
 
