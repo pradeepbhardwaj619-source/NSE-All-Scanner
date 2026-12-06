@@ -351,6 +351,7 @@ hv_min = sb.slider("HV bar: volume kam se kam kitne x (20D avg se)", 2.0, 10.0, 
 rr = sb.selectbox("Target R:R", [1.5, 2.0, 3.0], index=1)
 max_risk = sb.slider("Max risk % (entry se SL tak)", 3, 25, 15)
 hv_age = sb.slider("HV bar max kitne din purani", 5, 40, 30)
+hv_body = sb.slider("HV bar ki body kam se kam % (day range ka)", 0, 100, 60, 5)
 sb.caption("HV Base Breakout")
 hvb_status_lbl = sb.selectbox("Base status", ["Breakout + Near", "Only Breakout", "Only Near"])
 hvb_days = sb.slider("Base kitne din ki (min, max)", 3, 30, (3, 25))
@@ -501,13 +502,15 @@ if setup_mode != "Off" and not have_setup:
     st.warning("Setup data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
     setup_mode = "Off"
 if have_setup:
+    body_h = (f["HVB_Body"] >= hv_body) if "HVB_Body" in f.columns else True
+    body_p = (f["PB_Body"] >= hv_body) if "PB_Body" in f.columns else True
     near_ok = (f["HVB_Status"] == "Breakout") | (f["HVB_Dist"] <= hvb_near)
     hvb_ok = (f["HVB_Status"].isin(HVB_STATUS[hvb_status_lbl]) & (f["HVB_HVMult"] >= hv_min)
               & f["HVB_BaseDays"].between(*hvb_days) & (f["HVB_Depth"] <= hvb_depth)
-              & (f["HVB_DaysSinceHV"] <= hv_age) & (f["HVB_Risk"] <= max_risk) & near_ok)
+              & (f["HVB_DaysSinceHV"] <= hv_age) & (f["HVB_Risk"] <= max_risk) & near_ok & body_h)
     pb_ok = (f["PB_MA"].isin(pb_ma) & (f["PB_HVMult"] >= hv_min) & (f["PB_DaysSinceHV"] <= hv_age)
              & (f["PB_Touch"] <= pb_touch) & (f["PB_Pullback"] >= pb_depth)
-             & (f["PB_Risk"] <= max_risk) & ((f["PB_Bull"] == 1) | (not pb_bull)))
+             & (f["PB_Risk"] <= max_risk) & ((f["PB_Bull"] == 1) | (not pb_bull)) & body_p)
     use_hvb = setup_mode in ("Off", "HV Base Breakout", "Dono mein se koi")
     use_pb = setup_mode in ("Off", "HV Pullback (20/50 DMA support)", "Dono mein se koi")
     hvb_f = hvb_ok if use_hvb else pd.Series(False, index=f.index)
@@ -545,14 +548,18 @@ if hvb_f is not None:
     f["To Entry %"] = ((f["Entry"] / f["Price"] - 1) * 100).round(1)
     f["HV days ago"] = np.where(hvb_f, f["HVB_DaysSinceHV"], f["PB_DaysSinceHV"])
     f["HV x"] = np.where(hvb_f, f["HVB_HVMult"], f["PB_HVMult"]).round(1)
+    if "HVB_Body" in f.columns and "PB_Body" in f.columns:
+        f["HV body %"] = np.where(hvb_f, f["HVB_Body"], f["PB_Body"]).round(0)
 
     def _detail(r, hb, pb):
         parts = []
         if hb:
             tail = "breakout aaj" if r["HVB_Status"] == "Breakout" else f"entry se {r['HVB_Dist']:.1f}% neeche"
-            parts.append(f"Base {int(r['HVB_BaseDays'])}d, depth {r['HVB_Depth']:.1f}%, {tail}")
+            hb_body = f", HV body {int(r['HVB_Body'])}%" if pd.notna(r.get("HVB_Body")) else ""
+            parts.append(f"Base {int(r['HVB_BaseDays'])}d, depth {r['HVB_Depth']:.1f}%, {tail}{hb_body}")
         if pb:
-            parts.append(f"{r['PB_MA']} support, touch {r['PB_Touch']:+.1f}%, pullback {r['PB_Pullback']:.1f}%")
+            pb_body = f", HV body {int(r['PB_Body'])}%" if pd.notna(r.get("PB_Body")) else ""
+            parts.append(f"{r['PB_MA']} support, touch {r['PB_Touch']:+.1f}%, pullback {r['PB_Pullback']:.1f}%{pb_body}")
         return " | ".join(parts)
 
     f["Setup Detail"] = [_detail(r, h, p) for (_, r), h, p in zip(f.iterrows(), hvb_f.values, pb_f.values)]
@@ -560,7 +567,10 @@ if hvb_f is not None:
 f["Sector"] = f["Stock"].map(sector_of).fillna("Unmapped")
 cols = ["Stock", "Sector"] + (["Beating Indices", "Index Rank"] if sec_on else []) + (["Series"] if "Series" in f.columns else []) + ["Price"]
 if "Setup Type" in f.columns:
-    cols += ["Setup Type", "Entry", "SL", "Risk %", "Target", "To Entry %", "HV days ago", "HV x", "Setup Detail"]
+    cols += ["Setup Type", "Entry", "SL", "Risk %", "Target", "To Entry %", "HV days ago", "HV x"]
+    if "HV body %" in f.columns:
+        cols.append("HV body %")
+    cols.append("Setup Detail")
 if "Brk" in f.columns:
     f["Setup"] = np.where(f["Brk"] == 1, "Breakout", np.where(f["DistBO"] <= bo_dist, "Near", "-"))
     cols += ["High20D", "DistBO", "BreakLevel", "Setup"]
@@ -699,10 +709,10 @@ with t_stk:
             vis["Setup"] = vis["Setup"].map({"Breakout": "🔥 Breakout", "Near": "⚠️ Near"}).fillna("")
         focus = ["Stock", "60D", "Price", "RS 3M", "RS Trend", "Stage", "RS Line", "Setup", "Dist to 20D High %", "Vol x", "Sector"]
         if "Setup Type" in vis.columns and (setup_mode != "Off" or qv == "pullback"):
-            focus = ["Stock", "60D", "Price", "Setup Type", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
+            focus = ["Stock", "60D", "Price", "Setup Type", "Entry", "SL", "Target", "Risk %", "HV body %", "RS 3M", "Stage", "RS Line", "Sector"]
         elif qv == "breakout":
             focus = ["Stock", "60D", "Price", "Setup", "Prev 20D High", "Dist to 20D High %", "Vol x", "Setup Type",
-                     "Entry", "SL", "Target", "RS 3M", "Stage", "RS Line", "Sector"]
+                     "Entry", "SL", "Target", "HV body %", "RS 3M", "Stage", "RS Line", "Sector"]
         view = vis if full_view else vis[[c for c in focus if c in vis.columns]]
         cc = st.column_config
         cfg = {}
