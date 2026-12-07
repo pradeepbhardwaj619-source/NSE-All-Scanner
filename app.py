@@ -265,6 +265,17 @@ def fig_stock(d, row):
         if val is not None and pd.notna(val):
             fig.add_hline(y=float(val), line_color=colr, line_dash="dash", annotation_text=f"{nm} {float(val):,.1f}",
                           annotation_position="right", row=1, col=1)
+    hvd = row.get("HV date") if hasattr(row, "get") else None
+    if isinstance(hvd, str) and hvd:
+        try:
+            x0 = pd.to_datetime(hvd, format="%d-%b-%y")
+            if v.index[0] <= x0 <= v.index[-1]:
+                fig.add_shape(type="line", x0=x0, x1=x0, y0=0, y1=1, xref="x", yref="paper",
+                              line=dict(color="rgba(255,209,102,.85)", width=1.5, dash="dot"))
+                fig.add_annotation(x=x0, y=1.0, xref="x", yref="paper", text="HV bar", showarrow=False,
+                                   font=dict(color="#ffd166", size=11), yshift=8)
+        except Exception:
+            pass
     fig.update_xaxes(rangeslider_visible=False, rangebreaks=[dict(bounds=["sat", "mon"])])
     return style_fig(fig, 600)
 
@@ -352,6 +363,7 @@ rr = sb.selectbox("Target R:R", [1.5, 2.0, 3.0], index=1)
 max_risk = sb.slider("Max risk % (entry se SL tak)", 3, 25, 15)
 hv_age = sb.slider("HV bar max kitne din purani", 5, 40, 30)
 hv_body = sb.slider("HV bar ki body kam se kam % (day range ka)", 0, 100, 60, 5)
+hv_peak = sb.checkbox("HV bar = pichle 40 din ka sabse bada volume bar", True)
 sb.caption("HV Base Breakout")
 hvb_status_lbl = sb.selectbox("Base status", ["Breakout + Near", "Only Breakout", "Only Near"])
 hvb_days = sb.slider("Base kitne din ki (min, max)", 3, 30, (3, 25))
@@ -504,6 +516,15 @@ if setup_mode != "Off" and not have_setup:
 if have_setup:
     body_h = (f["HVB_Body"] >= hv_body) if "HVB_Body" in f.columns else True
     body_p = (f["PB_Body"] >= hv_body) if "PB_Body" in f.columns else True
+    if hv_peak and "HVB_Peak" in f.columns and "PB_Peak" in f.columns:
+        body_h = body_h & (f["HVB_Peak"] == 1)
+        body_p = body_p & (f["PB_Peak"] == 1)
+    elif hv_peak:
+        st.warning("HV 'sabse bada volume bar' wala data abhi nahi bana, isliye ye filter kaam nahi kar raha. "
+                   "GitHub > Actions > Update Data dobara run karo.")
+    if hv_body > 0 and ("HVB_Body" not in f.columns or "PB_Body" not in f.columns):
+        st.warning("HV bar body ka data abhi nahi bana, isliye body filter kaam nahi kar raha. "
+                   "update_data.py replace karke GitHub Actions me Update Data dobara run karo.")
     near_ok = (f["HVB_Status"] == "Breakout") | (f["HVB_Dist"] <= hvb_near)
     hvb_ok = (f["HVB_Status"].isin(HVB_STATUS[hvb_status_lbl]) & (f["HVB_HVMult"] >= hv_min)
               & f["HVB_BaseDays"].between(*hvb_days) & (f["HVB_Depth"] <= hvb_depth)
@@ -550,6 +571,8 @@ if hvb_f is not None:
     f["HV x"] = np.where(hvb_f, f["HVB_HVMult"], f["PB_HVMult"]).round(1)
     if "HVB_Body" in f.columns and "PB_Body" in f.columns:
         f["HV body %"] = np.where(hvb_f, f["HVB_Body"], f["PB_Body"]).round(0)
+    if "HVB_HVDate" in f.columns and "PB_HVDate" in f.columns:
+        f["HV date"] = np.where(hvb_f, f["HVB_HVDate"].fillna(""), f["PB_HVDate"].fillna(""))
 
     def _detail(r, hb, pb):
         parts = []
@@ -568,6 +591,8 @@ f["Sector"] = f["Stock"].map(sector_of).fillna("Unmapped")
 cols = ["Stock", "Sector"] + (["Beating Indices", "Index Rank"] if sec_on else []) + (["Series"] if "Series" in f.columns else []) + ["Price"]
 if "Setup Type" in f.columns:
     cols += ["Setup Type", "Entry", "SL", "Risk %", "Target", "To Entry %", "HV days ago", "HV x"]
+    if "HV date" in f.columns:
+        cols.append("HV date")
     if "HV body %" in f.columns:
         cols.append("HV body %")
     cols.append("Setup Detail")
@@ -709,7 +734,7 @@ with t_stk:
             vis["Setup"] = vis["Setup"].map({"Breakout": "🔥 Breakout", "Near": "⚠️ Near"}).fillna("")
         focus = ["Stock", "60D", "Price", "RS 3M", "RS Trend", "Stage", "RS Line", "Setup", "Dist to 20D High %", "Vol x", "Sector"]
         if "Setup Type" in vis.columns and (setup_mode != "Off" or qv == "pullback"):
-            focus = ["Stock", "60D", "Price", "Setup Type", "Entry", "SL", "Target", "Risk %", "HV body %", "RS 3M", "Stage", "RS Line", "Sector"]
+            focus = ["Stock", "60D", "Price", "Setup Type", "HV date", "HV body %", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
         elif qv == "breakout":
             focus = ["Stock", "60D", "Price", "Setup", "Prev 20D High", "Dist to 20D High %", "Vol x", "Setup Type",
                      "Entry", "SL", "Target", "HV body %", "RS 3M", "Stage", "RS Line", "Sector"]
