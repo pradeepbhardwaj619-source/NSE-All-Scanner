@@ -374,6 +374,9 @@ pb_ma = sb.multiselect("Support MA", ["20DMA", "50DMA"], default=["20DMA", "50DM
 pb_touch = sb.slider("Low MA se max kitna upar tak (touch %)", 0.5, 3.0, 1.5, 0.5)
 pb_depth = sb.slider("Pullback min depth % (HV ke baad ke high se)", 0, 15, 3)
 pb_bull = sb.checkbox("Support candle bullish ho (close > open)", False)
+sq_on = sb.checkbox("20/50 DMA squeeze filter (pullback ke liye)", False)
+sq_max = sb.slider("Squeeze: 20 aur 50 DMA ka gap max %", 0.5, 10.0, 3.0, 0.5)
+sq_narrow = sb.checkbox("Gap pichle 10 din se kam ho raha ho (narrowing)", False)
 
 sb.subheader("Volume")
 vol_min = sb.number_input("Volume / 20D avg (min x)", 0.0, 50.0, 0.0, 0.1)
@@ -529,9 +532,17 @@ if have_setup:
     hvb_ok = (f["HVB_Status"].isin(HVB_STATUS[hvb_status_lbl]) & (f["HVB_HVMult"] >= hv_min)
               & f["HVB_BaseDays"].between(*hvb_days) & (f["HVB_Depth"] <= hvb_depth)
               & (f["HVB_DaysSinceHV"] <= hv_age) & (f["HVB_Risk"] <= max_risk) & near_ok & body_h)
+    sq_cols = "MA_Gap" in f.columns and "MA_Gap10" in f.columns
+    if sq_on and not sq_cols:
+        st.warning("20/50 DMA squeeze ka data abhi nahi bana, isliye squeeze filter kaam nahi kar raha. "
+                   "update_data.py replace karke GitHub Actions me Update Data dobara run karo.")
+    sq_flag = (f["MA_Gap"].abs() <= sq_max) if sq_cols else pd.Series(False, index=f.index)
+    if sq_cols and sq_narrow:
+        sq_flag = sq_flag & (f["MA_Gap"].abs() < f["MA_Gap10"].abs())
+    sq_p = sq_flag if (sq_on and sq_cols) else True
     pb_ok = (f["PB_MA"].isin(pb_ma) & (f["PB_HVMult"] >= hv_min) & (f["PB_DaysSinceHV"] <= hv_age)
              & (f["PB_Touch"] <= pb_touch) & (f["PB_Pullback"] >= pb_depth)
-             & (f["PB_Risk"] <= max_risk) & ((f["PB_Bull"] == 1) | (not pb_bull)) & body_p)
+             & (f["PB_Risk"] <= max_risk) & ((f["PB_Bull"] == 1) | (not pb_bull)) & body_p & sq_p)
     use_hvb = setup_mode in ("Off", "HV Base Breakout", "Dono mein se koi")
     use_pb = setup_mode in ("Off", "HV Pullback (20/50 DMA support)", "Dono mein se koi")
     hvb_f = hvb_ok if use_hvb else pd.Series(False, index=f.index)
@@ -571,6 +582,8 @@ if hvb_f is not None:
     f["HV x"] = np.where(hvb_f, f["HVB_HVMult"], f["PB_HVMult"]).round(1)
     if "HVB_Body" in f.columns and "PB_Body" in f.columns:
         f["HV body %"] = np.where(hvb_f, f["HVB_Body"], f["PB_Body"]).round(0)
+    if "MA_Gap" in f.columns:
+        f["20/50 gap %"] = f["MA_Gap"].round(1)
     if "HVB_HVDate" in f.columns and "PB_HVDate" in f.columns:
         f["HV date"] = np.where(hvb_f, f["HVB_HVDate"].fillna(""), f["PB_HVDate"].fillna(""))
 
@@ -582,7 +595,8 @@ if hvb_f is not None:
             parts.append(f"Base {int(r['HVB_BaseDays'])}d, depth {r['HVB_Depth']:.1f}%, {tail}{hb_body}")
         if pb:
             pb_body = f", HV body {int(r['PB_Body'])}%" if pd.notna(r.get("PB_Body")) else ""
-            parts.append(f"{r['PB_MA']} support, touch {r['PB_Touch']:+.1f}%, pullback {r['PB_Pullback']:.1f}%{pb_body}")
+            pb_gap = f", 20/50 gap {r['MA_Gap']:+.1f}%" if pd.notna(r.get("MA_Gap")) else ""
+            parts.append(f"{r['PB_MA']} support, touch {r['PB_Touch']:+.1f}%, pullback {r['PB_Pullback']:.1f}%{pb_body}{pb_gap}")
         return " | ".join(parts)
 
     f["Setup Detail"] = [_detail(r, h, p) for (_, r), h, p in zip(f.iterrows(), hvb_f.values, pb_f.values)]
@@ -595,6 +609,8 @@ if "Setup Type" in f.columns:
         cols.append("HV date")
     if "HV body %" in f.columns:
         cols.append("HV body %")
+    if "20/50 gap %" in f.columns:
+        cols.append("20/50 gap %")
     cols.append("Setup Detail")
 if "Brk" in f.columns:
     f["Setup"] = np.where(f["Brk"] == 1, "Breakout", np.where(f["DistBO"] <= bo_dist, "Near", "-"))
@@ -661,6 +677,11 @@ if n_f:
         qmask["breakout"] = brk_now
     if pb_f is not None:
         qmask["pullback"] = pb_f
+        if "MA_Gap" in f.columns and "MA_Gap10" in f.columns:
+            _sq = f["MA_Gap"].abs() <= sq_max
+            if sq_narrow:
+                _sq = _sq & (f["MA_Gap"].abs() < f["MA_Gap10"].abs())
+            qmask["squeeze"] = pb_f & _sq
     if "RS Line" in f.columns:
         qmask["fresh"] = (f["RS Line"] == "🚀 Fresh cross")
     if "Stage" in f.columns:
@@ -683,7 +704,7 @@ if "stage2" in qmask:
 kpi_cards(kp)
 
 # ---- Quick view: cards ke neeche click karo, wahi stocks list me aa jayenge
-QV_LABEL = {"breakout": "🔥 Breakout", "pullback": "🔄 Pullback", "fresh": "🚀 RS fresh cross",
+QV_LABEL = {"breakout": "🔥 Breakout", "pullback": "🔄 Pullback", "squeeze": "🗜 Squeeze", "fresh": "🚀 RS fresh cross",
             "stage2": "🟢 Stage 2", "weak": "🟠 Weakening"}
 qv_opts = ["all"] + [k for k in QV_LABEL if k in qmask]
 
@@ -733,8 +754,8 @@ with t_stk:
         if "Setup" in vis.columns:
             vis["Setup"] = vis["Setup"].map({"Breakout": "🔥 Breakout", "Near": "⚠️ Near"}).fillna("")
         focus = ["Stock", "60D", "Price", "RS 3M", "RS Trend", "Stage", "RS Line", "Setup", "Dist to 20D High %", "Vol x", "Sector"]
-        if "Setup Type" in vis.columns and (setup_mode != "Off" or qv == "pullback"):
-            focus = ["Stock", "60D", "Price", "Setup Type", "HV date", "HV body %", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
+        if "Setup Type" in vis.columns and (setup_mode != "Off" or qv in ("pullback", "squeeze")):
+            focus = ["Stock", "60D", "Price", "Setup Type", "HV date", "HV body %", "20/50 gap %", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
         elif qv == "breakout":
             focus = ["Stock", "60D", "Price", "Setup", "Prev 20D High", "Dist to 20D High %", "Vol x", "Setup Type",
                      "Entry", "SL", "Target", "HV body %", "RS 3M", "Stage", "RS Line", "Sector"]
@@ -754,6 +775,8 @@ with t_stk:
         for _c in ("Entry", "SL", "Target", "Prev 20D High"):
             if _c in view.columns:
                 cfg[_c] = cc.NumberColumn(_c, format="%.1f")
+        if "20/50 gap %" in view.columns:
+            cfg["20/50 gap %"] = cc.NumberColumn("20/50 gap %", format="%+.1f")
         if "Risk %" in view.columns:
             cfg["Risk %"] = cc.NumberColumn("Risk %", format="%.1f")
         sel_row = None
