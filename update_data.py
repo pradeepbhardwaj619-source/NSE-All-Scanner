@@ -252,6 +252,18 @@ def stage_fields(c):
     return out
 
 
+def squeeze_fields(c):
+    """20 aur 50 DMA ke beech ka gap % (squeeze). Plus: signed = 20DMA upar to +, neeche to -."""
+    out = {"MA_Gap": np.nan, "MA_Gap10": np.nan}
+    if len(c) < 65:
+        return out
+    s20 = c.rolling(20).mean().values
+    s50 = c.rolling(50).mean().values
+    out["MA_Gap"] = (s20[-1] / s50[-1] - 1) * 100        # aaj ka gap (50DMA ke % me)
+    out["MA_Gap10"] = (s20[-11] / s50[-11] - 1) * 100    # 10 din pehle ka gap
+    return out
+
+
 def fetch(tks):
     out = {}
     try:
@@ -349,6 +361,7 @@ def main():
             series = {"D": c, "W": resample_close(c, "W"), "M": resample_close(c, "M")}
             row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in mrs_fields(series["W"], bw).items()})
             row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in stage_fields(c).items()})
+            row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in squeeze_fields(c).items()})
             tail = c.iloc[-60:]
             row["Spark"] = " ".join(f"{x:.1f}" for x in (tail / tail.iloc[0] * 100).values)   # sparkline: 60 din, start = 100
             for tf, s in series.items():
