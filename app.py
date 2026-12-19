@@ -285,7 +285,7 @@ def fig_stock(d, row):
     fig.update_xaxes(rangeslider_visible=False, rangebreaks=[dict(bounds=["sat", "mon"])])
     return style_fig(fig, 600)
 def fig_stock_weekly(d, row, w_lb_num):
-"""Completed weekly candles (<= W_Cutoff / W_EndDate) + 10/20/40W SMA + 20W Avg Vol line."""
+    """Completed weekly candles (<= W_Cutoff / W_EndDate) + 10/20/40W SMA + 20W Avg Vol line."""
     sub = d[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Open", "High", "Low", "Close"]).copy()
     cut_str = row.get("W_Cutoff")
     if not isinstance(cut_str, str) or not cut_str:
