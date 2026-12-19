@@ -3,6 +3,7 @@ name: Update Data
 on:
   schedule:
     - cron: "17,47 4-11 * * 1-5"
+    - cron: "0 3 * * 6"
   workflow_dispatch:
 
 permissions:
