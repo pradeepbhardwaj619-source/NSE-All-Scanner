@@ -17,6 +17,7 @@ INDEX_URLS = {
 EMA_PERIODS = {"D": [20, 50, 200], "W": [10, 20, 50], "M": [10, 20]}
 MIN_CANDLES = 25
 MCAP_TOP_N = 1500
+WEEKLY_LBS = (4, 10, 20, 52)
 
 
 def fetch_csv(url):
@@ -74,6 +75,126 @@ def resample_close(s, tf):
         return s.resample("M").last().dropna()
 
 
+def get_weekly_cutoff(now_ist, has_this_friday):
+    """Completed week ka W-FRI cutoff date decide karta hai:
+    - Mon-Thu: pichla Friday (current incomplete week skip)
+    - Fri < 16:30 IST: pichla Friday (market close / EOD settle hone tak)
+    - Fri >= 16:30 IST: is Friday ka week tabhi jab Yahoo par Friday bar aa gaya ho
+      (ya 19:00 IST ke baad holiday Friday cover karne ke liye)
+    - Sat-Sun: is Friday ka completed week (closed)
+    """
+    wd = now_ist.weekday()  # Mon=0 .. Fri=4, Sat=5, Sun=6
+    this_fri = now_ist.date() + datetime.timedelta(days=(4 - wd))
+    prev_fri = this_fri - datetime.timedelta(days=7)
+
+    if wd in (5, 6):
+        return this_fri
+    if wd == 4:
+        t_mins = now_ist.hour * 60 + now_ist.minute
+        if t_mins >= 16 * 60 + 30 and (has_this_friday or now_ist.hour >= 19):
+            return this_fri
+    return prev_fri
+
+
+W_KEYS = [
+    "W_EndDate", "W_LastTrade", "W_Days",
+    "W_Open", "W_High", "W_Low", "W_Close", "W_Ret", "W_Body", "W_Bull",
+    "W_Vol", "W_VolAvg20", "W_VolRatio",
+    "W_SMA20_Dist", "W_SMA50_Dist", "W_Spark",
+]
+for _lb in WEEKLY_LBS:
+    W_KEYS += [f"W_High{_lb}", f"W_PrevHigh{_lb}", f"W_DistBO{_lb}", f"W_Brk{_lb}"]
+for _lb in (4, 10, 20):
+    W_KEYS.append(f"W_Low{_lb}")
+
+
+def weekly_breakout_fields(d, cutoff_friday):
+    """Sirf completed weekly candle (<= cutoff_friday) par breakout, 20W avg volume, aur body %."""
+    out = {k: np.nan for k in W_KEYS}
+    out["W_EndDate"] = ""
+    out["W_LastTrade"] = ""
+    out["W_Spark"] = ""
+    if d is None or len(d) < 10:
+        return out
+
+    sub = d[["Open", "High", "Low", "Close", "Volume"]].copy()
+    idx = pd.to_datetime(sub.index)
+    if idx.tz is not None:
+        idx = idx.tz_localize(None)
+    sub.index = idx
+    sub = sub.dropna(subset=["Open", "High", "Low", "Close"])
+    sub = sub[sub.index.date <= cutoff_friday]
+    if sub.empty:
+        return out
+
+    w = sub.resample("W-FRI").agg({
+        "Open": "first",
+        "High": "max",
+        "Low": "min",
+        "Close": "last",
+        "Volume": "sum",
+    }).dropna(subset=["Open", "High", "Low", "Close"])
+    w = w[w.index.date <= cutoff_friday]
+    if len(w) < 2:
+        return out
+
+    w_last_dt = w.index[-1]
+    week_start = w_last_dt - datetime.timedelta(days=6)
+    last_wk_days = int(((sub.index >= week_start) & (sub.index <= w_last_dt)).sum())
+    actual_last_trade = sub.index[-1]
+
+    o, h, l, c, v = (float(w[k].iloc[-1]) for k in ["Open", "High", "Low", "Close", "Volume"])
+    prev_c = float(w["Close"].iloc[-2])
+    rng = h - l
+    # Bullish body = positive % of full range; bearish = negative %; flat circuit = 0%
+    body = ((c - o) / rng * 100.0) if rng > 0 else 0.0
+
+    vol_ser = w["Volume"].astype(float)
+    avg20_w = float(vol_ser.iloc[-21:-1].mean()) if len(vol_ser) >= 21 else np.nan
+    vol_ratio_w = (v / avg20_w) if (np.isfinite(avg20_w) and avg20_w > 0) else np.nan
+
+    out.update({
+        "W_EndDate": w_last_dt.strftime("%d-%b-%y"),
+        "W_LastTrade": actual_last_trade.strftime("%d-%b-%y"),
+        "W_Days": last_wk_days,
+        "W_Open": round(o, 2),
+        "W_High": round(h, 2),
+        "W_Low": round(l, 2),
+        "W_Close": round(c, 2),
+        "W_Ret": round((c / prev_c - 1.0) * 100.0, 2) if prev_c > 0 else np.nan,
+        "W_Body": round(body, 1),
+        "W_Bull": int(c > o),
+        "W_Vol": round(v, 0),
+        "W_VolAvg20": round(avg20_w, 0) if np.isfinite(avg20_w) else np.nan,
+        "W_VolRatio": round(vol_ratio_w, 2) if np.isfinite(vol_ratio_w) else np.nan,
+    })
+
+    w_high = w["High"].astype(float)
+    w_low = w["Low"].astype(float)
+    for lb in WEEKLY_LBS:
+        if len(w) >= lb + 1:
+            hi_lb = float(w_high.iloc[-lb:].max())
+            prev_hi_lb = float(w_high.iloc[-lb - 1:-1].max())
+            out[f"W_High{lb}"] = round(hi_lb, 2)
+            out[f"W_PrevHigh{lb}"] = round(prev_hi_lb, 2)
+            out[f"W_DistBO{lb}"] = round((hi_lb / c - 1.0) * 100.0, 2) if c > 0 else np.nan
+            out[f"W_Brk{lb}"] = int(c > prev_hi_lb)
+        if lb in (4, 10, 20) and len(w) >= lb:
+            out[f"W_Low{lb}"] = round(float(w_low.iloc[-lb:].min()), 2)
+
+    w_close = w["Close"].astype(float)
+    for p in (20, 50):
+        if len(w_close) >= p:
+            sma_val = float(w_close.rolling(p).mean().iloc[-1])
+            if sma_val > 0:
+                out[f"W_SMA{p}_Dist"] = round((c / sma_val - 1.0) * 100.0, 2)
+
+    wtail = w_close.iloc[-26:]
+    if len(wtail) >= 2 and float(wtail.iloc[0]) > 0:
+        out["W_Spark"] = " ".join(f"{x:.1f}" for x in (wtail / wtail.iloc[0] * 100.0).values)
+    return out
+
+
 HV_MIN_MULT = 2.0      # HV bar: volume >= 2x pichle 20 din ka average (app me aur sakht kar sakte ho)
 HV_LOOKBACK = 40       # HV bar pichle 40 candles ke andar
 HV_STRONG_BODY = 60    # strong body = candle ki body, high-low range ka kam se kam 60%
@@ -96,28 +217,26 @@ def hv_setups(d):
     sma = {20: pd.Series(C).rolling(20).mean().values, 50: pd.Series(C).rolling(50).mean().values}
 
     avg_prev = pd.Series(V).rolling(20).mean().shift(1).values
-    spike = np.nan_to_num(V >= HV_MIN_MULT * avg_prev, nan=False).astype(bool)   # koi bhi volume spike (up ya down)
+    spike = np.nan_to_num(V >= HV_MIN_MULT * avg_prev, nan=False).astype(bool)
 
-    hv = []  # (index, volume multiple, body %, peak?)  peak = pichle 40 din ka sabse bada volume bar
+    hv = []
     vmax = V[max(0, t - HV_LOOKBACK):t].max()
     for i in range(t - 2, max(21, t - HV_LOOKBACK) - 1, -1):
         avg = V[i - 20:i].mean()
         if avg > 0 and V[i] / avg >= HV_MIN_MULT and C[i] > O[i] and C[i] > C[i - 1]:
-            # Agar aas-paas (5 din pehle se 3 din baad tak) isse bada volume spike hai, to asli HV bar wahi hai,
-            # ye sirf uska follow-through hai -> ise HV na maano
             lo_j, hi_j = max(i - 5, 21), min(i + 3, t)
             if any(spike[j] and V[j] > V[i] for j in range(lo_j, hi_j + 1) if j != i):
                 continue
             rng_ = H[i] - L[i]
-            body = (C[i] - O[i]) / rng_ * 100 if rng_ > 0 else 100.0     # body = range ka kitna %
+            body = (C[i] - O[i]) / rng_ * 100 if rng_ > 0 else 100.0
             hv.append((i, V[i] / avg, body, int(V[i] >= vmax * 0.999)))
     if not hv:
         return out
-    hv.sort(key=lambda x: (not x[3], x[2] < HV_STRONG_BODY, -x[0]))       # peak volume bar pehle, phir strong body, phir naya
+    hv.sort(key=lambda x: (not x[3], x[2] < HV_STRONG_BODY, -x[0]))
 
-    # ---- (A) HV Base Breakout: base = HV ke agle din se
+    # ---- (A) HV Base Breakout
     found = False
-    for i, mult, body, pk in hv:                      # 1) aaj breakout (aaj ko chhod ke base)
+    for i, mult, body, pk in hv:
         if i > t - 4:
             continue
         ln = t - 1 - i
@@ -134,7 +253,7 @@ def hv_setups(d):
                         "HVB_Body": body, "HVB_Peak": pk, "HVB_HVDate": d.index[i].strftime("%d-%b-%y")})
             found = True
             break
-    if not found:                           # 2) breakout ke kareeb (aaj bhi base ke andar)
+    if not found:
         for i, mult, body, pk in hv:
             if i > t - 3:
                 continue
@@ -152,7 +271,7 @@ def hv_setups(d):
                         "HVB_Body": body, "HVB_Peak": pk, "HVB_HVDate": d.index[i].strftime("%d-%b-%y")})
             break
 
-    # ---- (B) HV ke baad 20/50 DMA support par pullback, aaj support ke upar close
+    # ---- (B) HV ke baad 20/50 DMA support par pullback
     for i, mult, body, pk in hv:
         if i > t - 3:
             continue
@@ -187,8 +306,7 @@ MRS_KEYS = ["MRS", "MRS_Chg4", "MRS_WeeksPos", "MRS_NewHigh"]
 
 
 def get_benchmark_weekly(data, members):
-    """Weinstein RS line ke liye benchmark (Nifty 500) ka weekly close.
-    Pehle Yahoo ka ^CRSLDX; na mile to Nifty 500 stocks ka equal-weight proxy."""
+    """Weinstein RS line ke liye benchmark (Nifty 500) ka weekly close."""
     try:
         b = yf.download("^CRSLDX", period="5y", progress=False, auto_adjust=False, threads=False)
         if isinstance(b.columns, pd.MultiIndex):
@@ -211,8 +329,6 @@ def get_benchmark_weekly(data, members):
 
 
 def mrs_fields(sw, bw):
-    """Mansfield RS (Weinstein): (stock/benchmark) ratio apne 52 hafte ke average se kitna % upar/neeche.
-    0 = zero line. WeeksPos = lagatar kitne hafte zero ke upar (0 = abhi neeche)."""
     out = {k: np.nan for k in MRS_KEYS}
     if bw is None or len(sw) < 60:
         return out
@@ -236,7 +352,6 @@ def mrs_fields(sw, bw):
 
 
 def stage_fields(c):
-    """Stage analysis ke liye 200 DMA / 50 DMA ka slope aur price se doori (daily close)."""
     out = {"SMA200_Dist": np.nan, "SMA200_S20": np.nan, "SMA200_Ctx": np.nan,
            "SMA50_Dist": np.nan, "SMA50_S10": np.nan}
     if len(c) < 285:
@@ -244,23 +359,22 @@ def stage_fields(c):
     s200 = c.rolling(200).mean().values
     s50 = c.rolling(50).mean().values
     last = float(c.iloc[-1])
-    out["SMA200_Dist"] = (last / s200[-1] - 1) * 100          # price 200DMA se kitna upar/neeche
-    out["SMA200_S20"] = (s200[-1] / s200[-21] - 1) * 100       # 200DMA ka pichle 20 din ka badlav
-    out["SMA200_Ctx"] = (s200[-21] / s200[-81] - 1) * 100      # usse pehle ke 60 din ka badlav (context)
+    out["SMA200_Dist"] = (last / s200[-1] - 1) * 100
+    out["SMA200_S20"] = (s200[-1] / s200[-21] - 1) * 100
+    out["SMA200_Ctx"] = (s200[-21] / s200[-81] - 1) * 100
     out["SMA50_Dist"] = (last / s50[-1] - 1) * 100
     out["SMA50_S10"] = (s50[-1] / s50[-11] - 1) * 100
     return out
 
 
 def squeeze_fields(c):
-    """20 aur 50 DMA ke beech ka gap % (squeeze). Plus: signed = 20DMA upar to +, neeche to -."""
     out = {"MA_Gap": np.nan, "MA_Gap10": np.nan}
     if len(c) < 65:
         return out
     s20 = c.rolling(20).mean().values
     s50 = c.rolling(50).mean().values
-    out["MA_Gap"] = (s20[-1] / s50[-1] - 1) * 100        # aaj ka gap (50DMA ke % me)
-    out["MA_Gap10"] = (s20[-11] / s50[-11] - 1) * 100    # 10 din pehle ka gap
+    out["MA_Gap"] = (s20[-1] / s50[-1] - 1) * 100
+    out["MA_Gap10"] = (s20[-11] / s50[-11] - 1) * 100
     return out
 
 
@@ -307,6 +421,17 @@ def main():
     missing = [t for t in tickers if t not in data]
     print("No data from Yahoo:", len(missing))
     print("Sample:", missing[:40])
+
+    # Completed weekly cutoff (IST clock + Yahoo Friday candle check)
+    now_ist = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
+    this_fri = now_ist.date() + datetime.timedelta(days=(4 - now_ist.weekday()))
+    last_dates = [pd.to_datetime(sub.index[-1]).date() for sub in data.values() if len(sub) > 0]
+    has_this_fri = (
+        len(last_dates) > 0
+        and sum(1 for dt in last_dates if dt >= this_fri) >= max(10, int(0.30 * len(last_dates)))
+    )
+    weekly_cutoff = get_weekly_cutoff(now_ist, has_this_fri)
+    print(f"IST now: {now_ist:%d-%b-%Y %H:%M} | has_this_fri={has_this_fri} | Weekly cutoff: {weekly_cutoff:%d-%b-%Y}")
 
     bw, bsrc = get_benchmark_weekly(data, members)
     print("RS line benchmark:", bsrc)
@@ -356,14 +481,15 @@ def main():
                 "VolRatio": float(v.iloc[-1] / avg20) if avg20 > 0 else np.nan,
                 "Turnover(Cr)": float(price * v.tail(20).mean() / 1e7),
             }
-            row.update({k: (round(v, 2) if isinstance(v, float) and np.isfinite(v) else v)
-                        for k, v in hv_setups(d).items()})
+            row.update({k: (round(v_, 2) if isinstance(v_, float) and np.isfinite(v_) else v_)
+                        for k, v_ in hv_setups(d).items()})
+            row.update(weekly_breakout_fields(d, weekly_cutoff))
             series = {"D": c, "W": resample_close(c, "W"), "M": resample_close(c, "M")}
-            row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in mrs_fields(series["W"], bw).items()})
-            row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in stage_fields(c).items()})
-            row.update({k: (round(v, 2) if np.isfinite(v) else v) for k, v in squeeze_fields(c).items()})
+            row.update({k: (round(v_, 2) if np.isfinite(v_) else v_) for k, v_ in mrs_fields(series["W"], bw).items()})
+            row.update({k: (round(v_, 2) if np.isfinite(v_) else v_) for k, v_ in stage_fields(c).items()})
+            row.update({k: (round(v_, 2) if np.isfinite(v_) else v_) for k, v_ in squeeze_fields(c).items()})
             tail = c.iloc[-60:]
-            row["Spark"] = " ".join(f"{x:.1f}" for x in (tail / tail.iloc[0] * 100).values)   # sparkline: 60 din, start = 100
+            row["Spark"] = " ".join(f"{x:.1f}" for x in (tail / tail.iloc[0] * 100).values)
             for tf, s in series.items():
                 row[f"RSI_{tf}"] = round(rsi(s), 1) if len(s) > 15 else np.nan
                 for p in EMA_PERIODS[tf]:
@@ -379,6 +505,7 @@ def main():
 
     df = pd.DataFrame(rows)
     df["MRS_Bench"] = bsrc
+    df["W_Cutoff"] = weekly_cutoff.strftime("%d-%b-%y")
     print("Stocks processed:", len(df), "| too little history (<", MIN_CANDLES, "candles):", short_hist)
 
     lags = {"": "Ret3M", "_1W": "Ret3M_1W", "_2W": "Ret3M_2W", "_1M": "Ret3M_1M"}
