@@ -284,8 +284,8 @@ def fig_stock(d, row):
             pass
     fig.update_xaxes(rangeslider_visible=False, rangebreaks=[dict(bounds=["sat", "mon"])])
     return style_fig(fig, 600)
-    def fig_stock_weekly(d, row, w_lb_num):
-    """Completed weekly candles (<= W_Cutoff / W_EndDate) + 10/20/40W SMA + 20W Avg Vol line."""
+def fig_stock_weekly(d, row, w_lb_num):
+"""Completed weekly candles (<= W_Cutoff / W_EndDate) + 10/20/40W SMA + 20W Avg Vol line."""
     sub = d[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Open", "High", "Low", "Close"]).copy()
     cut_str = row.get("W_Cutoff")
     if not isinstance(cut_str, str) or not cut_str:
@@ -587,7 +587,7 @@ if "SMA200_S20" in f.columns:
         f = f[f["Stage"].isin(stage_sel)]
 elif stage_sel:
     st.warning("Stage data abhi nahi bana. GitHub Actions me Update Data dobara run karo.")
-    # ---- Weekly Breakout filter (completed week <= cutoff)
+# ---- Weekly Breakout filter (completed week <= cutoff)
 w_brk_col = f"W_Brk{w_lb_num}"
 w_dist_col = f"W_DistBO{w_lb_num}"
 w_prev_col = f"W_PrevHigh{w_lb_num}"
