@@ -284,7 +284,7 @@ def fetch_yf_benchmark_rets(ticker, cutoff_iso):
         return calc_stock_row(ticker, c)
     except Exception:
         return None
-  st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(CSS, unsafe_allow_html=True)
 
 try:
     smap = load_smap()
