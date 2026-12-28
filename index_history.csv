@@ -279,6 +279,7 @@ Date,Index,Close
 2026-12-22,India VIX,13.38
 2026-12-23,India VIX,13.07
 2026-12-24,India VIX,12.66
+2026-12-28,India VIX,12.95
 2025-11-06,NIFTY Alpha Low-Volatility 30,26653.8
 2025-11-07,NIFTY Alpha Low-Volatility 30,26677.25
 2025-11-10,NIFTY Alpha Low-Volatility 30,26818.75
@@ -559,6 +560,7 @@ Date,Index,Close
 2026-12-22,NIFTY Alpha Low-Volatility 30,26909.2
 2026-12-23,NIFTY Alpha Low-Volatility 30,26990.25
 2026-12-24,NIFTY Alpha Low-Volatility 30,26786.2
+2026-12-28,NIFTY Alpha Low-Volatility 30,26876.45
 2025-11-06,NIFTY Alpha Quality Low-Volatility 30,22520.5
 2025-11-07,NIFTY Alpha Quality Low-Volatility 30,22547.65
 2025-11-10,NIFTY Alpha Quality Low-Volatility 30,22701.8
@@ -839,6 +841,7 @@ Date,Index,Close
 2026-12-22,NIFTY Alpha Quality Low-Volatility 30,23308.25
 2026-12-23,NIFTY Alpha Quality Low-Volatility 30,23528.05
 2026-12-24,NIFTY Alpha Quality Low-Volatility 30,23174.65
+2026-12-28,NIFTY Alpha Quality Low-Volatility 30,23255.35
 2025-11-06,NIFTY Alpha Quality Value Low-Volatility 30,20771.3
 2025-11-07,NIFTY Alpha Quality Value Low-Volatility 30,20797.4
 2025-11-10,NIFTY Alpha Quality Value Low-Volatility 30,20921.1
@@ -1119,6 +1122,7 @@ Date,Index,Close
 2026-12-22,NIFTY Alpha Quality Value Low-Volatility 30,20105.4
 2026-12-23,NIFTY Alpha Quality Value Low-Volatility 30,20170.9
 2026-12-24,NIFTY Alpha Quality Value Low-Volatility 30,20014.55
+2026-12-28,NIFTY Alpha Quality Value Low-Volatility 30,20097.9
 2025-11-06,NIFTY LargeMidcap 250,16552.5
 2025-11-07,NIFTY LargeMidcap 250,16588.15
 2025-11-10,NIFTY LargeMidcap 250,16653.45
@@ -1399,6 +1403,7 @@ Date,Index,Close
 2026-12-22,NIFTY LargeMidcap 250,16806.4
 2026-12-23,NIFTY LargeMidcap 250,16861.5
 2026-12-24,NIFTY LargeMidcap 250,16704.05
+2026-12-28,NIFTY LargeMidcap 250,16766.25
 2025-11-06,NIFTY Midcap 100,59468.6
 2025-11-07,NIFTY Midcap 100,59843.15
 2025-11-10,NIFTY Midcap 100,60124.25
@@ -1679,6 +1684,7 @@ Date,Index,Close
 2026-12-22,NIFTY Midcap 100,61264.15
 2026-12-23,NIFTY Midcap 100,61446.25
 2026-12-24,NIFTY Midcap 100,60868.7
+2026-12-28,NIFTY Midcap 100,61081.35
 2025-11-06,NIFTY Midcap150 Quality 50,24047.45
 2025-11-07,NIFTY Midcap150 Quality 50,23972.55
 2025-11-10,NIFTY Midcap150 Quality 50,24209.15
@@ -1959,6 +1965,7 @@ Date,Index,Close
 2026-12-22,NIFTY Midcap150 Quality 50,23099.6
 2026-12-23,NIFTY Midcap150 Quality 50,23129.6
 2026-12-24,NIFTY Midcap150 Quality 50,22802.4
+2026-12-28,NIFTY Midcap150 Quality 50,22866.8
 2025-11-06,NIFTY Quality Low-Volatility 30,17257.35
 2025-11-07,NIFTY Quality Low-Volatility 30,17280.35
 2025-11-10,NIFTY Quality Low-Volatility 30,17367.85
@@ -2239,6 +2246,7 @@ Date,Index,Close
 2026-12-22,NIFTY Quality Low-Volatility 30,17403.5
 2026-12-23,NIFTY Quality Low-Volatility 30,17436.8
 2026-12-24,NIFTY Quality Low-Volatility 30,17238.4
+2026-12-28,NIFTY Quality Low-Volatility 30,17324.15
 2025-11-06,NIFTY SME EMERGE,15351.26
 2025-11-07,NIFTY SME EMERGE,15389.2
 2025-11-10,NIFTY SME EMERGE,15413.4
@@ -2519,6 +2527,7 @@ Date,Index,Close
 2026-12-22,NIFTY SME EMERGE,13756.2
 2026-12-23,NIFTY SME EMERGE,13891.75
 2026-12-24,NIFTY SME EMERGE,13813.0
+2026-12-28,NIFTY SME EMERGE,13672.05
 2025-11-06,NIFTY Smallcap 100,18105.0
 2025-11-07,NIFTY Smallcap 100,18075.95
 2025-11-10,NIFTY Smallcap 100,18138.6
@@ -2799,6 +2808,7 @@ Date,Index,Close
 2026-12-22,NIFTY Smallcap 100,19594.3
 2026-12-23,NIFTY Smallcap 100,19832.5
 2026-12-24,NIFTY Smallcap 100,19742.8
+2026-12-28,NIFTY Smallcap 100,19667.7
 2025-11-06,NIFTY100 Alpha 30,18333.55
 2025-11-07,NIFTY100 Alpha 30,18318.75
 2025-11-10,NIFTY100 Alpha 30,18335.15
@@ -3079,6 +3089,7 @@ Date,Index,Close
 2026-12-22,NIFTY100 Alpha 30,17405.25
 2026-12-23,NIFTY100 Alpha 30,17455.55
 2026-12-24,NIFTY100 Alpha 30,17407.2
+2026-12-28,NIFTY100 Alpha 30,17432.15
 2025-11-06,NIFTY100 ESG,5034.75
 2025-11-07,NIFTY100 ESG,5034.65
 2025-11-10,NIFTY100 ESG,5051.8
@@ -3359,6 +3370,7 @@ Date,Index,Close
 2026-12-22,NIFTY100 ESG,5128.35
 2026-12-23,NIFTY100 ESG,5154.3
 2026-12-24,NIFTY100 ESG,5095.8
+2026-12-28,NIFTY100 ESG,5118.65
 2025-11-06,NIFTY100 Enhanced ESG,5073.2
 2025-11-07,NIFTY100 Enhanced ESG,5073.6
 2025-11-10,NIFTY100 Enhanced ESG,5091.2
@@ -3639,6 +3651,7 @@ Date,Index,Close
 2026-12-22,NIFTY100 Enhanced ESG,5163.1
 2026-12-23,NIFTY100 Enhanced ESG,5189.3
 2026-12-24,NIFTY100 Enhanced ESG,5130.3
+2026-12-28,NIFTY100 Enhanced ESG,5153.3
 2025-11-06,NIFTY100 Quality 30,5679.25
 2025-11-07,NIFTY100 Quality 30,5669.2
 2025-11-10,NIFTY100 Quality 30,5705.45
@@ -3919,6 +3932,7 @@ Date,Index,Close
 2026-12-22,NIFTY100 Quality 30,5879.2
 2026-12-23,NIFTY100 Quality 30,5888.15
 2026-12-24,NIFTY100 Quality 30,5785.3
+2026-12-28,NIFTY100 Quality 30,5801.8
 2025-11-06,NIFTY200 Quality 30,20841.55
 2025-11-07,NIFTY200 Quality 30,20855.6
 2025-11-10,NIFTY200 Quality 30,21050.4
@@ -4199,6 +4213,7 @@ Date,Index,Close
 2026-12-22,NIFTY200 Quality 30,19983.65
 2026-12-23,NIFTY200 Quality 30,19922.45
 2026-12-24,NIFTY200 Quality 30,19643.0
+2026-12-28,NIFTY200 Quality 30,19721.85
 2025-11-06,NIFTY50 Equal Weight,32515.65
 2025-11-07,NIFTY50 Equal Weight,32561.7
 2025-11-10,NIFTY50 Equal Weight,32580.55
@@ -4479,6 +4494,7 @@ Date,Index,Close
 2026-12-22,NIFTY50 Equal Weight,33763.9
 2026-12-23,NIFTY50 Equal Weight,33826.1
 2026-12-24,NIFTY50 Equal Weight,33478.9
+2026-12-28,NIFTY50 Equal Weight,33630.1
 2025-11-06,NIFTY500 Value 50,14949.95
 2025-11-07,NIFTY500 Value 50,15056.2
 2025-11-10,NIFTY500 Value 50,15077.9
@@ -4759,6 +4775,7 @@ Date,Index,Close
 2026-12-22,NIFTY500 Value 50,15193.35
 2026-12-23,NIFTY500 Value 50,15228.9
 2026-12-24,NIFTY500 Value 50,15187.25
+2026-12-28,NIFTY500 Value 50,15211.55
 2025-11-06,Nifty 100,26154.95
 2025-11-07,Nifty 100,26144.2
 2025-11-10,Nifty 100,26230.8
@@ -5039,6 +5056,7 @@ Date,Index,Close
 2026-12-22,Nifty 100,26288.55
 2026-12-23,Nifty 100,26367.75
 2026-12-24,Nifty 100,26117.85
+2026-12-28,Nifty 100,26220.4
 2026-11-16,Nifty 1000,5783.56
 2026-11-17,Nifty 1000,5799.98
 2026-11-18,Nifty 1000,5752.98
@@ -5067,6 +5085,7 @@ Date,Index,Close
 2026-12-22,Nifty 1000,5781.48
 2026-12-23,Nifty 1000,5803.52
 2026-12-24,Nifty 1000,5753.59
+2026-12-28,Nifty 1000,5768.53
 2025-11-06,Nifty 200,14251.0
 2025-11-07,Nifty 200,14262.45
 2025-11-10,Nifty 200,14313.3
@@ -5347,6 +5366,7 @@ Date,Index,Close
 2026-12-22,Nifty 200,14387.65
 2026-12-23,Nifty 200,14430.85
 2026-12-24,Nifty 200,14294.3
+2026-12-28,Nifty 200,14349.25
 2025-11-06,Nifty 50,25509.7
 2025-11-07,Nifty 50,25492.3
 2025-11-10,Nifty 50,25574.35
@@ -5627,6 +5647,7 @@ Date,Index,Close
 2026-12-22,Nifty 50,25465.2
 2026-12-23,Nifty 50,25526.0
 2026-12-24,Nifty 50,25280.4
+2026-12-28,Nifty 50,25390.65
 2025-11-06,Nifty 50 Futures Index,6588.56
 2025-11-07,Nifty 50 Futures Index,6578.79
 2025-11-10,Nifty 50 Futures Index,6605.87
@@ -6467,6 +6488,7 @@ Date,Index,Close
 2026-12-22,Nifty 500,23789.2
 2026-12-23,Nifty 500,23878.25
 2026-12-24,Nifty 500,23664.05
+2026-12-28,Nifty 500,23737.3
 2026-09-15,Nifty AI Catalysts,1058.99
 2026-09-16,Nifty AI Catalysts,1057.74
 2026-09-17,Nifty AI Catalysts,1072.54
@@ -6536,6 +6558,7 @@ Date,Index,Close
 2026-12-22,Nifty AI Catalysts,1017.53
 2026-12-23,Nifty AI Catalysts,1017.66
 2026-12-24,Nifty AI Catalysts,1010.69
+2026-12-28,Nifty AI Catalysts,1013.36
 2025-11-06,Nifty Alpha 50,50839.9
 2025-11-07,Nifty Alpha 50,51322.85
 2025-11-10,Nifty Alpha 50,51421.9
@@ -6816,6 +6839,7 @@ Date,Index,Close
 2026-12-22,Nifty Alpha 50,54173.5
 2026-12-23,Nifty Alpha 50,54593.05
 2026-12-24,Nifty Alpha 50,54458.8
+2026-12-28,Nifty Alpha 50,53938.45
 2025-11-06,Nifty Auto,26626.5
 2025-11-07,Nifty Auto,26779.55
 2025-11-10,Nifty Auto,26859.85
@@ -7096,6 +7120,7 @@ Date,Index,Close
 2026-12-22,Nifty Auto,28111.3
 2026-12-23,Nifty Auto,28382.9
 2026-12-24,Nifty Auto,27921.15
+2026-12-28,Nifty Auto,27983.05
 2025-11-06,Nifty Bank,57554.25
 2025-11-07,Nifty Bank,57876.8
 2025-11-10,Nifty Bank,57937.55
@@ -7376,6 +7401,7 @@ Date,Index,Close
 2026-12-22,Nifty Bank,62739.0
 2026-12-23,Nifty Bank,62990.5
 2026-12-24,Nifty Bank,62977.1
+2026-12-28,Nifty Bank,63391.75
 2025-11-06,Nifty CPSE,6394.1
 2025-11-07,Nifty CPSE,6425.1
 2025-11-10,Nifty CPSE,6427.8
@@ -7656,6 +7682,7 @@ Date,Index,Close
 2026-12-22,Nifty CPSE,6262.75
 2026-12-23,Nifty CPSE,6255.75
 2026-12-24,Nifty CPSE,6190.7
+2026-12-28,Nifty CPSE,6222.4
 2026-06-15,Nifty Capital Goods,17000.35
 2026-06-16,Nifty Capital Goods,17080.08
 2026-06-17,Nifty Capital Goods,17487.49
@@ -7789,6 +7816,7 @@ Date,Index,Close
 2026-12-22,Nifty Capital Goods,15756.81
 2026-12-23,Nifty Capital Goods,15787.16
 2026-12-24,Nifty Capital Goods,15599.01
+2026-12-28,Nifty Capital Goods,15643.74
 2025-11-06,Nifty Capital Markets,4490.15
 2025-11-07,Nifty Capital Markets,4629.9
 2025-11-10,Nifty Capital Markets,4635.95
@@ -8069,6 +8097,7 @@ Date,Index,Close
 2026-12-22,Nifty Capital Markets,6119.8
 2026-12-23,Nifty Capital Markets,6153.9
 2026-12-24,Nifty Capital Markets,6071.4
+2026-12-28,Nifty Capital Markets,6043.95
 2026-02-17,Nifty Cement,16500.43
 2026-02-18,Nifty Cement,16580.1
 2026-02-19,Nifty Cement,16247.0
@@ -8279,6 +8308,7 @@ Date,Index,Close
 2026-12-22,Nifty Cement,13208.85
 2026-12-23,Nifty Cement,13324.85
 2026-12-24,Nifty Cement,13233.25
+2026-12-28,Nifty Cement,13319.0
 2025-11-06,Nifty Chemicals,29130.7
 2025-11-07,Nifty Chemicals,29187.48
 2025-11-10,Nifty Chemicals,29182.8
@@ -8559,6 +8589,7 @@ Date,Index,Close
 2026-12-22,Nifty Chemicals,28678.05
 2026-12-23,Nifty Chemicals,28826.05
 2026-12-24,Nifty Chemicals,28736.65
+2026-12-28,Nifty Chemicals,28784.15
 2026-06-15,Nifty Commercial & Transport Services,13001.69
 2026-06-16,Nifty Commercial & Transport Services,13051.67
 2026-06-17,Nifty Commercial & Transport Services,13129.89
@@ -8692,6 +8723,7 @@ Date,Index,Close
 2026-12-22,Nifty Commercial & Transport Services,13446.17
 2026-12-23,Nifty Commercial & Transport Services,13463.93
 2026-12-24,Nifty Commercial & Transport Services,13281.0
+2026-12-28,Nifty Commercial & Transport Services,13341.5
 2025-11-06,Nifty Commodities,9242.85
 2025-11-07,Nifty Commodities,9278.65
 2025-11-10,Nifty Commodities,9295.8
@@ -8972,6 +9004,7 @@ Date,Index,Close
 2026-12-22,Nifty Commodities,9031.15
 2026-12-23,Nifty Commodities,9039.25
 2026-12-24,Nifty Commodities,9009.85
+2026-12-28,Nifty Commodities,9029.5
 2025-11-06,Nifty Conglomerate 50,14704.29
 2025-11-07,Nifty Conglomerate 50,14737.32
 2025-11-10,Nifty Conglomerate 50,14786.57
@@ -9252,6 +9285,7 @@ Date,Index,Close
 2026-12-22,Nifty Conglomerate 50,14723.2
 2026-12-23,Nifty Conglomerate 50,14762.3
 2026-12-24,Nifty Conglomerate 50,14637.6
+2026-12-28,Nifty Conglomerate 50,14684.55
 2026-06-15,Nifty Construction,12727.92
 2026-06-16,Nifty Construction,12875.91
 2026-06-17,Nifty Construction,13013.01
@@ -9385,6 +9419,7 @@ Date,Index,Close
 2026-12-22,Nifty Construction,11026.08
 2026-12-23,Nifty Construction,11051.71
 2026-12-24,Nifty Construction,11012.57
+2026-12-28,Nifty Construction,10975.13
 2025-11-06,Nifty Consumer Durables,37891.25
 2025-11-07,Nifty Consumer Durables,37617.25
 2025-11-10,Nifty Consumer Durables,37761.35
@@ -9665,6 +9700,7 @@ Date,Index,Close
 2026-12-22,Nifty Consumer Durables,37819.5
 2026-12-23,Nifty Consumer Durables,37725.1
 2026-12-24,Nifty Consumer Durables,37282.8
+2026-12-28,Nifty Consumer Durables,37374.4
 2026-06-15,Nifty Consumer Services,3296.05
 2026-06-16,Nifty Consumer Services,3313.43
 2026-06-17,Nifty Consumer Services,3386.69
@@ -9798,6 +9834,7 @@ Date,Index,Close
 2026-12-22,Nifty Consumer Services,3843.84
 2026-12-23,Nifty Consumer Services,3870.14
 2026-12-24,Nifty Consumer Services,3838.08
+2026-12-28,Nifty Consumer Services,3860.7
 2025-11-06,Nifty Core Housing,15836.45
 2025-11-07,Nifty Core Housing,15790.65
 2025-11-10,Nifty Core Housing,15831.65
@@ -10078,6 +10115,7 @@ Date,Index,Close
 2026-12-22,Nifty Core Housing,14817.7
 2026-12-23,Nifty Core Housing,14882.45
 2026-12-24,Nifty Core Housing,14729.3
+2026-12-28,Nifty Core Housing,14795.35
 2025-11-06,Nifty Dividend Opportunities 50,6112.1
 2025-11-07,Nifty Dividend Opportunities 50,6115.05
 2025-11-10,Nifty Dividend Opportunities 50,6152.1
@@ -10358,6 +10396,7 @@ Date,Index,Close
 2026-12-22,Nifty Dividend Opportunities 50,5810.4
 2026-12-23,Nifty Dividend Opportunities 50,5806.6
 2026-12-24,Nifty Dividend Opportunities 50,5739.8
+2026-12-28,Nifty Dividend Opportunities 50,5768.35
 2025-11-06,Nifty EV & New Age Automotive,3072.05
 2025-11-07,Nifty EV & New Age Automotive,3067.8
 2025-11-10,Nifty EV & New Age Automotive,3083.6
@@ -10638,6 +10677,7 @@ Date,Index,Close
 2026-12-22,Nifty EV & New Age Automotive,3204.85
 2026-12-23,Nifty EV & New Age Automotive,3244.45
 2026-12-24,Nifty EV & New Age Automotive,3201.7
+2026-12-28,Nifty EV & New Age Automotive,3202.15
 2025-11-06,Nifty Energy,35839.5
 2025-11-07,Nifty Energy,35790.3
 2025-11-10,Nifty Energy,35921.6
@@ -10918,6 +10958,7 @@ Date,Index,Close
 2026-12-22,Nifty Energy,36131.9
 2026-12-23,Nifty Energy,36208.8
 2026-12-24,Nifty Energy,36057.3
+2026-12-28,Nifty Energy,36210.45
 2025-11-06,Nifty FMCG,55711.75
 2025-11-07,Nifty FMCG,55437.2
 2025-11-10,Nifty FMCG,55334.45
@@ -11198,6 +11239,7 @@ Date,Index,Close
 2026-12-22,Nifty FMCG,48290.85
 2026-12-23,Nifty FMCG,48589.85
 2026-12-24,Nifty FMCG,47574.65
+2026-12-28,Nifty FMCG,47714.0
 2025-11-06,Nifty Financial Services,27033.1
 2025-11-07,Nifty Financial Services,27238.75
 2025-11-10,Nifty Financial Services,27305.05
@@ -11478,6 +11520,7 @@ Date,Index,Close
 2026-12-22,Nifty Financial Services,28250.8
 2026-12-23,Nifty Financial Services,28378.75
 2026-12-24,Nifty Financial Services,28273.35
+2026-12-28,Nifty Financial Services,28386.05
 2025-11-06,Nifty Financial Services 25/50,29385.2
 2025-11-07,Nifty Financial Services 25/50,29742.95
 2025-11-10,Nifty Financial Services 25/50,29815.75
@@ -11758,6 +11801,7 @@ Date,Index,Close
 2026-12-22,Nifty Financial Services 25/50,30004.75
 2026-12-23,Nifty Financial Services 25/50,30154.6
 2026-12-24,Nifty Financial Services 25/50,30065.6
+2026-12-28,Nifty Financial Services 25/50,30160.55
 2025-11-06,Nifty Financial Services Ex-Bank,31113.6
 2025-11-07,Nifty Financial Services Ex-Bank,31791.15
 2025-11-10,Nifty Financial Services Ex-Bank,31941.85
@@ -12038,6 +12082,7 @@ Date,Index,Close
 2026-12-22,Nifty Financial Services Ex-Bank,31564.2
 2026-12-23,Nifty Financial Services Ex-Bank,31784.8
 2026-12-24,Nifty Financial Services Ex-Bank,31563.5
+2026-12-28,Nifty Financial Services Ex-Bank,31623.85
 2025-11-06,Nifty Growth Sectors 15,11963.25
 2025-11-07,Nifty Growth Sectors 15,11956.05
 2025-11-10,Nifty Growth Sectors 15,12038.15
@@ -12318,6 +12363,7 @@ Date,Index,Close
 2026-12-22,Nifty Growth Sectors 15,12252.75
 2026-12-23,Nifty Growth Sectors 15,12224.75
 2026-12-24,Nifty Growth Sectors 15,12034.95
+2026-12-28,Nifty Growth Sectors 15,12110.05
 2025-11-06,Nifty Healthcare Index,14692.8
 2025-11-07,Nifty Healthcare Index,14653.15
 2025-11-10,Nifty Healthcare Index,14672.3
@@ -12598,6 +12644,7 @@ Date,Index,Close
 2026-12-22,Nifty Healthcare Index,19150.1
 2026-12-23,Nifty Healthcare Index,19208.6
 2026-12-24,Nifty Healthcare Index,19085.25
+2026-12-28,Nifty Healthcare Index,19170.05
 2025-11-06,Nifty High Beta 50,3879.6
 2025-11-07,Nifty High Beta 50,3922.6
 2025-11-10,Nifty High Beta 50,3943.75
@@ -12878,6 +12925,7 @@ Date,Index,Close
 2026-12-22,Nifty High Beta 50,4184.4
 2026-12-23,Nifty High Beta 50,4216.9
 2026-12-24,Nifty High Beta 50,4184.35
+2026-12-28,Nifty High Beta 50,4189.15
 2026-10-01,Nifty High Dividend Yield 15,21343.45
 2026-10-05,Nifty High Dividend Yield 15,21518.09
 2026-10-06,Nifty High Dividend Yield 15,21499.46
@@ -12935,6 +12983,7 @@ Date,Index,Close
 2026-12-22,Nifty High Dividend Yield 15,22142.84
 2026-12-23,Nifty High Dividend Yield 15,22143.62
 2026-12-24,Nifty High Dividend Yield 15,21930.81
+2026-12-28,Nifty High Dividend Yield 15,21938.84
 2026-06-15,Nifty Hospitals,4443.48
 2026-06-16,Nifty Hospitals,4424.86
 2026-06-17,Nifty Hospitals,4414.84
@@ -13068,6 +13117,7 @@ Date,Index,Close
 2026-12-22,Nifty Hospitals,4694.87
 2026-12-23,Nifty Hospitals,4689.73
 2026-12-24,Nifty Hospitals,4667.85
+2026-12-28,Nifty Hospitals,4707.64
 2025-11-06,Nifty Housing,11690.9
 2025-11-07,Nifty Housing,11717.8
 2025-11-10,Nifty Housing,11748.65
@@ -13348,6 +13398,7 @@ Date,Index,Close
 2026-12-22,Nifty Housing,11863.45
 2026-12-23,Nifty Housing,11892.4
 2026-12-24,Nifty Housing,11815.85
+2026-12-28,Nifty Housing,11856.7
 2026-06-15,Nifty Housing Finance,766.75
 2026-06-16,Nifty Housing Finance,765.9
 2026-06-17,Nifty Housing Finance,763.14
@@ -13481,6 +13532,7 @@ Date,Index,Close
 2026-12-22,Nifty Housing Finance,643.87
 2026-12-23,Nifty Housing Finance,649.82
 2026-12-24,Nifty Housing Finance,663.09
+2026-12-28,Nifty Housing Finance,664.09
 2025-11-06,Nifty IPO,2127.45
 2025-11-07,Nifty IPO,2121.8
 2025-11-10,Nifty IPO,2108.85
@@ -13761,6 +13813,7 @@ Date,Index,Close
 2026-12-22,Nifty IPO,2503.15
 2026-12-23,Nifty IPO,2528.2
 2026-12-24,Nifty IPO,2514.8
+2026-12-28,Nifty IPO,2509.05
 2025-11-06,Nifty IT,35337.6
 2025-11-07,Nifty IT,35117.6
 2025-11-10,Nifty IT,35688.25
@@ -14041,6 +14094,7 @@ Date,Index,Close
 2026-12-22,Nifty IT,32772.1
 2026-12-23,Nifty IT,32353.1
 2026-12-24,Nifty IT,31582.5
+2026-12-28,Nifty IT,31871.55
 2025-11-06,Nifty India Consumption,12325.8
 2025-11-07,Nifty India Consumption,12253.2
 2025-11-10,Nifty India Consumption,12224.25
@@ -14321,6 +14375,7 @@ Date,Index,Close
 2026-12-22,Nifty India Consumption,12276.35
 2026-12-23,Nifty India Consumption,12319.7
 2026-12-24,Nifty India Consumption,12139.0
+2026-12-28,Nifty India Consumption,12184.9
 2025-11-06,Nifty India Corporate Group Index - Aditya Birla Group,8598.63
 2025-11-07,Nifty India Corporate Group Index - Aditya Birla Group,8651.58
 2025-11-10,Nifty India Corporate Group Index - Aditya Birla Group,8606.29
@@ -14601,6 +14656,7 @@ Date,Index,Close
 2026-12-22,Nifty India Corporate Group Index - Aditya Birla Group,9252.41
 2026-12-23,Nifty India Corporate Group Index - Aditya Birla Group,9298.9
 2026-12-24,Nifty India Corporate Group Index - Aditya Birla Group,9276.51
+2026-12-28,Nifty India Corporate Group Index - Aditya Birla Group,9276.95
 2025-11-06,Nifty India Corporate Group Index - Mahindra Group,37511.44
 2025-11-07,Nifty India Corporate Group Index - Mahindra Group,37870.89
 2025-11-10,Nifty India Corporate Group Index - Mahindra Group,37745.84
@@ -14881,6 +14937,7 @@ Date,Index,Close
 2026-12-22,Nifty India Corporate Group Index - Mahindra Group,38816.86
 2026-12-23,Nifty India Corporate Group Index - Mahindra Group,38721.74
 2026-12-24,Nifty India Corporate Group Index - Mahindra Group,37869.34
+2026-12-28,Nifty India Corporate Group Index - Mahindra Group,38103.22
 2025-11-06,Nifty India Corporate Group Index - Tata Group,15699.51
 2025-11-07,Nifty India Corporate Group Index - Tata Group,15660.25
 2025-11-10,Nifty India Corporate Group Index - Tata Group,15689.71
@@ -15161,6 +15218,7 @@ Date,Index,Close
 2026-12-22,Nifty India Corporate Group Index - Tata Group,14564.72
 2026-12-23,Nifty India Corporate Group Index - Tata Group,14524.86
 2026-12-24,Nifty India Corporate Group Index - Tata Group,14392.31
+2026-12-28,Nifty India Corporate Group Index - Tata Group,14443.08
 2025-11-06,Nifty India Corporate Group Index - Tata Group 25% Cap,14859.6
 2025-11-07,Nifty India Corporate Group Index - Tata Group 25% Cap,14839.7
 2025-11-10,Nifty India Corporate Group Index - Tata Group 25% Cap,14815.35
@@ -15441,6 +15499,7 @@ Date,Index,Close
 2026-12-22,Nifty India Corporate Group Index - Tata Group 25% Cap,14285.4
 2026-12-23,Nifty India Corporate Group Index - Tata Group 25% Cap,14277.0
 2026-12-24,Nifty India Corporate Group Index - Tata Group 25% Cap,14126.9
+2026-12-28,Nifty India Corporate Group Index - Tata Group 25% Cap,14159.9
 2025-11-06,Nifty India Defence,7890.55
 2025-11-07,Nifty India Defence,7958.35
 2025-11-10,Nifty India Defence,8073.7
@@ -15721,6 +15780,7 @@ Date,Index,Close
 2026-12-22,Nifty India Defence,9946.55
 2026-12-23,Nifty India Defence,9915.85
 2026-12-24,Nifty India Defence,9779.5
+2026-12-28,Nifty India Defence,9767.35
 2026-08-11,Nifty India Defence Equal Weight,8912.7
 2026-08-12,Nifty India Defence Equal Weight,8917.84
 2026-08-13,Nifty India Defence Equal Weight,9120.92
@@ -15814,6 +15874,7 @@ Date,Index,Close
 2026-12-22,Nifty India Defence Equal Weight,9393.1
 2026-12-23,Nifty India Defence Equal Weight,9352.87
 2026-12-24,Nifty India Defence Equal Weight,9236.33
+2026-12-28,Nifty India Defence Equal Weight,9142.22
 2025-11-06,Nifty India Digital,9152.05
 2025-11-07,Nifty India Digital,9109.45
 2025-11-10,Nifty India Digital,9175.85
@@ -16094,6 +16155,7 @@ Date,Index,Close
 2026-12-22,Nifty India Digital,8895.1
 2026-12-23,Nifty India Digital,8872.05
 2026-12-24,Nifty India Digital,8702.75
+2026-12-28,Nifty India Digital,8740.85
 2025-11-06,Nifty India FPI 150,1585.01
 2025-11-07,Nifty India FPI 150,1584.25
 2025-11-10,Nifty India FPI 150,1591.65
@@ -16374,6 +16436,7 @@ Date,Index,Close
 2026-12-22,Nifty India FPI 150,1598.95
 2026-12-23,Nifty India FPI 150,1601.6
 2026-12-24,Nifty India FPI 150,1585.9
+2026-12-28,Nifty India FPI 150,1593.3
 2025-11-06,Nifty India Infrastructure & Logistics,11493.99
 2025-11-07,Nifty India Infrastructure & Logistics,11456.28
 2025-11-10,Nifty India Infrastructure & Logistics,11481.1
@@ -16654,6 +16717,7 @@ Date,Index,Close
 2026-12-22,Nifty India Infrastructure & Logistics,11552.3
 2026-12-23,Nifty India Infrastructure & Logistics,11595.6
 2026-12-24,Nifty India Infrastructure & Logistics,11473.8
+2026-12-28,Nifty India Infrastructure & Logistics,11515.35
 2025-11-06,Nifty India Internet,1437.92
 2025-11-07,Nifty India Internet,1450.52
 2025-11-10,Nifty India Internet,1448.35
@@ -16934,6 +16998,7 @@ Date,Index,Close
 2026-12-22,Nifty India Internet,1485.7
 2026-12-23,Nifty India Internet,1501.9
 2026-12-24,Nifty India Internet,1484.0
+2026-12-28,Nifty India Internet,1487.7
 2025-11-06,Nifty India Manufacturing,15098.65
 2025-11-07,Nifty India Manufacturing,15128.5
 2025-11-10,Nifty India Manufacturing,15216.1
@@ -17214,6 +17279,7 @@ Date,Index,Close
 2026-12-22,Nifty India Manufacturing,16097.35
 2026-12-23,Nifty India Manufacturing,16163.9
 2026-12-24,Nifty India Manufacturing,15997.2
+2026-12-28,Nifty India Manufacturing,16037.4
 2025-11-06,Nifty India New Age Consumption,12045.7
 2025-11-07,Nifty India New Age Consumption,12007.1
 2025-11-10,Nifty India New Age Consumption,11995.0
@@ -17494,6 +17560,7 @@ Date,Index,Close
 2026-12-22,Nifty India New Age Consumption,12177.7
 2026-12-23,Nifty India New Age Consumption,12216.85
 2026-12-24,Nifty India New Age Consumption,12062.6
+2026-12-28,Nifty India New Age Consumption,12105.0
 2025-11-06,Nifty India Railways PSU,3398.93
 2025-11-07,Nifty India Railways PSU,3411.71
 2025-11-10,Nifty India Railways PSU,3406.94
@@ -17774,6 +17841,7 @@ Date,Index,Close
 2026-12-22,Nifty India Railways PSU,2465.1
 2026-12-23,Nifty India Railways PSU,2470.15
 2026-12-24,Nifty India Railways PSU,2458.15
+2026-12-28,Nifty India Railways PSU,2450.8
 2025-11-06,Nifty India Select 5 Corporate Groups (MAATR),37675.5
 2025-11-07,Nifty India Select 5 Corporate Groups (MAATR),37733.35
 2025-11-10,Nifty India Select 5 Corporate Groups (MAATR),37689.35
@@ -18054,6 +18122,7 @@ Date,Index,Close
 2026-12-22,Nifty India Select 5 Corporate Groups (MAATR),37429.25
 2026-12-23,Nifty India Select 5 Corporate Groups (MAATR),37463.25
 2026-12-24,Nifty India Select 5 Corporate Groups (MAATR),37179.5
+2026-12-28,Nifty India Select 5 Corporate Groups (MAATR),37272.0
 2025-11-06,Nifty India Tourism,8761.35
 2025-11-07,Nifty India Tourism,8687.5
 2025-11-10,Nifty India Tourism,8708.65
@@ -18334,6 +18403,7 @@ Date,Index,Close
 2026-12-22,Nifty India Tourism,8236.9
 2026-12-23,Nifty India Tourism,8242.45
 2026-12-24,Nifty India Tourism,8163.0
+2026-12-28,Nifty India Tourism,8209.3
 2025-11-06,Nifty Infrastructure,9488.8
 2025-11-07,Nifty Infrastructure,9393.6
 2025-11-10,Nifty Infrastructure,9421.15
@@ -18614,6 +18684,7 @@ Date,Index,Close
 2026-12-22,Nifty Infrastructure,9213.6
 2026-12-23,Nifty Infrastructure,9228.95
 2026-12-24,Nifty Infrastructure,9126.8
+2026-12-28,Nifty Infrastructure,9168.55
 2026-06-15,Nifty Insurance,1911.03
 2026-06-16,Nifty Insurance,1908.59
 2026-06-17,Nifty Insurance,1930.88
@@ -18747,6 +18818,7 @@ Date,Index,Close
 2026-12-22,Nifty Insurance,1837.71
 2026-12-23,Nifty Insurance,1834.93
 2026-12-24,Nifty Insurance,1829.94
+2026-12-28,Nifty Insurance,1832.78
 2025-11-06,Nifty Low Volatility 50,25251.65
 2025-11-07,Nifty Low Volatility 50,25211.9
 2025-11-10,Nifty Low Volatility 50,25317.95
@@ -19027,6 +19099,7 @@ Date,Index,Close
 2026-12-22,Nifty Low Volatility 50,25065.8
 2026-12-23,Nifty Low Volatility 50,25094.95
 2026-12-24,Nifty Low Volatility 50,24830.85
+2026-12-28,Nifty Low Volatility 50,24917.65
 2025-11-06,Nifty MNC,30102.85
 2025-11-07,Nifty MNC,30089.3
 2025-11-10,Nifty MNC,30207.4
@@ -19307,6 +19380,7 @@ Date,Index,Close
 2026-12-22,Nifty MNC,30347.75
 2026-12-23,Nifty MNC,30722.95
 2026-12-24,Nifty MNC,30126.85
+2026-12-28,Nifty MNC,30136.8
 2025-11-06,Nifty Media,1493.6
 2025-11-07,Nifty Media,1489.65
 2025-11-10,Nifty Media,1474.15
@@ -19587,6 +19661,7 @@ Date,Index,Close
 2026-12-22,Nifty Media,1582.6
 2026-12-23,Nifty Media,1595.9
 2026-12-24,Nifty Media,1588.5
+2026-12-28,Nifty Media,1566.7
 2025-11-06,Nifty Metal,10281.9
 2025-11-07,Nifty Metal,10426.8
 2025-11-10,Nifty Metal,10484.5
@@ -19867,6 +19942,7 @@ Date,Index,Close
 2026-12-22,Nifty Metal,11417.95
 2026-12-23,Nifty Metal,11433.3
 2026-12-24,Nifty Metal,11410.95
+2026-12-28,Nifty Metal,11385.4
 2025-11-06,Nifty Microcap 250,23455.35
 2025-11-07,Nifty Microcap 250,23547.45
 2025-11-10,Nifty Microcap 250,23460.25
@@ -20147,6 +20223,7 @@ Date,Index,Close
 2026-12-22,Nifty Microcap 250,24543.45
 2026-12-23,Nifty Microcap 250,24691.4
 2026-12-24,Nifty Microcap 250,24625.0
+2026-12-28,Nifty Microcap 250,24542.7
 2025-11-06,Nifty MidSmall Financial Services,19642.3
 2025-11-07,Nifty MidSmall Financial Services,20120.65
 2025-11-10,Nifty MidSmall Financial Services,20141.05
@@ -20427,6 +20504,7 @@ Date,Index,Close
 2026-12-22,Nifty MidSmall Financial Services,22015.0
 2026-12-23,Nifty MidSmall Financial Services,22150.85
 2026-12-24,Nifty MidSmall Financial Services,22101.4
+2026-12-28,Nifty MidSmall Financial Services,22131.2
 2025-11-06,Nifty MidSmall Healthcare,44089.65
 2025-11-07,Nifty MidSmall Healthcare,44012.3
 2025-11-10,Nifty MidSmall Healthcare,44106.65
@@ -20707,6 +20785,7 @@ Date,Index,Close
 2026-12-22,Nifty MidSmall Healthcare,59422.55
 2026-12-23,Nifty MidSmall Healthcare,59934.7
 2026-12-24,Nifty MidSmall Healthcare,59793.55
+2026-12-28,Nifty MidSmall Healthcare,59636.9
 2025-11-06,Nifty MidSmall IT & Telecom,9955.8
 2025-11-07,Nifty MidSmall IT & Telecom,9898.65
 2025-11-10,Nifty MidSmall IT & Telecom,9963.6
@@ -20987,6 +21066,7 @@ Date,Index,Close
 2026-12-22,Nifty MidSmall IT & Telecom,10259.6
 2026-12-23,Nifty MidSmall IT & Telecom,10223.1
 2026-12-24,Nifty MidSmall IT & Telecom,9944.9
+2026-12-28,Nifty MidSmall IT & Telecom,9951.4
 2025-11-06,Nifty MidSmall India Consumption,19398.4
 2025-11-07,Nifty MidSmall India Consumption,19393.4
 2025-11-10,Nifty MidSmall India Consumption,19433.1
@@ -21267,6 +21347,7 @@ Date,Index,Close
 2026-12-22,Nifty MidSmall India Consumption,18470.15
 2026-12-23,Nifty MidSmall India Consumption,18509.0
 2026-12-24,Nifty MidSmall India Consumption,18278.85
+2026-12-28,Nifty MidSmall India Consumption,18412.4
 2025-11-06,Nifty MidSmallcap 400,20162.85
 2025-11-07,Nifty MidSmallcap 400,20207.3
 2025-11-10,Nifty MidSmallcap 400,20266.8
@@ -21547,6 +21628,7 @@ Date,Index,Close
 2026-12-22,Nifty MidSmallcap 400,20755.9
 2026-12-23,Nifty MidSmallcap 400,20867.25
 2026-12-24,Nifty MidSmallcap 400,20703.7
+2026-12-28,Nifty MidSmallcap 400,20729.6
 2026-02-05,Nifty MidSmallcap400 50:50,18954.26
 2026-02-06,Nifty MidSmallcap400 50:50,18920.17
 2026-02-09,Nifty MidSmallcap400 50:50,19308.61
@@ -21765,6 +21847,7 @@ Date,Index,Close
 2026-12-22,Nifty MidSmallcap400 50:50,20281.95
 2026-12-23,Nifty MidSmallcap400 50:50,20406.2
 2026-12-24,Nifty MidSmallcap400 50:50,20257.75
+2026-12-28,Nifty MidSmallcap400 50:50,20264.0
 2025-11-06,Nifty MidSmallcap400 Momentum Quality 100,48286.15
 2025-11-07,Nifty MidSmallcap400 Momentum Quality 100,48387.45
 2025-11-10,Nifty MidSmallcap400 Momentum Quality 100,48706.95
@@ -22045,6 +22128,7 @@ Date,Index,Close
 2026-12-22,Nifty MidSmallcap400 Momentum Quality 100,52263.5
 2026-12-23,Nifty MidSmallcap400 Momentum Quality 100,52455.75
 2026-12-24,Nifty MidSmallcap400 Momentum Quality 100,51999.4
+2026-12-28,Nifty MidSmallcap400 Momentum Quality 100,51948.65
 2025-11-06,Nifty Midcap 150,21923.1
 2025-11-07,Nifty Midcap 150,22026.4
 2025-11-10,Nifty Midcap 150,22126.6
@@ -22325,6 +22409,7 @@ Date,Index,Close
 2026-12-22,Nifty Midcap 150,22422.35
 2026-12-23,Nifty Midcap 150,22502.2
 2026-12-24,Nifty Midcap 150,22295.55
+2026-12-28,Nifty Midcap 150,22373.65
 2025-11-06,Nifty Midcap 50,16931.35
 2025-11-07,Nifty Midcap 50,17030.9
 2025-11-10,Nifty Midcap 50,17097.45
@@ -22605,6 +22690,7 @@ Date,Index,Close
 2026-12-22,Nifty Midcap 50,17779.65
 2026-12-23,Nifty Midcap 50,17843.8
 2026-12-24,Nifty Midcap 50,17709.15
+2026-12-28,Nifty Midcap 50,17780.7
 2025-11-06,Nifty Midcap Liquid 15,15879.0
 2025-11-07,Nifty Midcap Liquid 15,15995.8
 2025-11-10,Nifty Midcap Liquid 15,16040.7
@@ -22885,6 +22971,7 @@ Date,Index,Close
 2026-12-22,Nifty Midcap Liquid 15,16566.1
 2026-12-23,Nifty Midcap Liquid 15,16592.7
 2026-12-24,Nifty Midcap Liquid 15,16451.45
+2026-12-28,Nifty Midcap Liquid 15,16534.4
 2025-11-06,Nifty Midcap Select,13375.25
 2025-11-07,Nifty Midcap Select,13446.75
 2025-11-10,Nifty Midcap Select,13527.4
@@ -23165,6 +23252,7 @@ Date,Index,Close
 2026-12-22,Nifty Midcap Select,14295.55
 2026-12-23,Nifty Midcap Select,14300.5
 2026-12-24,Nifty Midcap Select,14182.95
+2026-12-28,Nifty Midcap Select,14241.4
 2025-11-06,Nifty Midcap150 Momentum 50,61803.45
 2025-11-07,Nifty Midcap150 Momentum 50,62298.7
 2025-11-10,Nifty Midcap150 Momentum 50,62436.55
@@ -23445,6 +23533,7 @@ Date,Index,Close
 2026-12-22,Nifty Midcap150 Momentum 50,64044.9
 2026-12-23,Nifty Midcap150 Momentum 50,64333.8
 2026-12-24,Nifty Midcap150 Momentum 50,63878.05
+2026-12-28,Nifty Midcap150 Momentum 50,63664.85
 2025-11-06,Nifty Mobility,22523.95
 2025-11-07,Nifty Mobility,22554.95
 2025-11-10,Nifty Mobility,22562.55
@@ -23725,6 +23814,7 @@ Date,Index,Close
 2026-12-22,Nifty Mobility,23449.7
 2026-12-23,Nifty Mobility,23657.0
 2026-12-24,Nifty Mobility,23338.75
+2026-12-28,Nifty Mobility,23417.6
 2026-06-15,Nifty NBFC,54339.28
 2026-06-16,Nifty NBFC,54806.92
 2026-06-17,Nifty NBFC,54881.27
@@ -23858,6 +23948,7 @@ Date,Index,Close
 2026-12-22,Nifty NBFC,51469.02
 2026-12-23,Nifty NBFC,52133.11
 2026-12-24,Nifty NBFC,51954.52
+2026-12-28,Nifty NBFC,51998.41
 2026-08-05,Nifty Next 100,6162.98
 2026-08-06,Nifty Next 100,6155.52
 2026-08-07,Nifty Next 100,6164.5
@@ -23955,6 +24046,7 @@ Date,Index,Close
 2026-12-22,Nifty Next 100,5976.52
 2026-12-23,Nifty Next 100,5998.92
 2026-12-24,Nifty Next 100,5943.06
+2026-12-28,Nifty Next 100,5960.04
 2025-11-06,Nifty Next 50,69299.55
 2025-11-07,Nifty Next 50,69366.15
 2025-11-10,Nifty Next 50,69629.2
@@ -24235,6 +24327,7 @@ Date,Index,Close
 2026-12-22,Nifty Next 50,71826.1
 2026-12-23,Nifty Next 50,72252.95
 2026-12-24,Nifty Next 50,71616.1
+2026-12-28,Nifty Next 50,71752.3
 2025-11-06,Nifty Non-Cyclical Consumer,16270.2
 2025-11-07,Nifty Non-Cyclical Consumer,16125.3
 2025-11-10,Nifty Non-Cyclical Consumer,16094.8
@@ -24515,6 +24608,7 @@ Date,Index,Close
 2026-12-22,Nifty Non-Cyclical Consumer,15648.05
 2026-12-23,Nifty Non-Cyclical Consumer,15734.8
 2026-12-24,Nifty Non-Cyclical Consumer,15481.9
+2026-12-28,Nifty Non-Cyclical Consumer,15549.1
 2025-11-06,Nifty Oil & Gas,11995.75
 2025-11-07,Nifty Oil & Gas,11996.15
 2025-11-10,Nifty Oil & Gas,12021.75
@@ -24795,6 +24889,7 @@ Date,Index,Close
 2026-12-22,Nifty Oil & Gas,10958.6
 2026-12-23,Nifty Oil & Gas,10993.65
 2026-12-24,Nifty Oil & Gas,10952.85
+2026-12-28,Nifty Oil & Gas,10972.9
 2025-11-06,Nifty PSE,9814.95
 2025-11-07,Nifty PSE,9870.85
 2025-11-10,Nifty PSE,9901.85
@@ -25075,6 +25170,7 @@ Date,Index,Close
 2026-12-22,Nifty PSE,9550.6
 2026-12-23,Nifty PSE,9546.8
 2026-12-24,Nifty PSE,9478.3
+2026-12-28,Nifty PSE,9511.35
 2025-11-06,Nifty PSU Bank,8280.4
 2025-11-07,Nifty PSU Bank,8352.15
 2025-11-10,Nifty PSU Bank,8340.7
@@ -25355,6 +25451,7 @@ Date,Index,Close
 2026-12-22,Nifty PSU Bank,9164.0
 2026-12-23,Nifty PSU Bank,9247.9
 2026-12-24,Nifty PSU Bank,9227.85
+2026-12-28,Nifty PSU Bank,9262.0
 2025-11-06,Nifty Pharma,22250.55
 2025-11-07,Nifty Pharma,22169.8
 2025-11-10,Nifty Pharma,22379.85
@@ -25635,6 +25732,7 @@ Date,Index,Close
 2026-12-22,Nifty Pharma,31460.85
 2026-12-23,Nifty Pharma,31650.4
 2026-12-24,Nifty Pharma,31476.7
+2026-12-28,Nifty Pharma,31530.6
 2026-06-15,Nifty Power,9150.73
 2026-06-16,Nifty Power,9190.52
 2026-06-17,Nifty Power,9171.68
@@ -25768,6 +25866,7 @@ Date,Index,Close
 2026-12-22,Nifty Power,7868.58
 2026-12-23,Nifty Power,7865.42
 2026-12-24,Nifty Power,7853.1
+2026-12-28,Nifty Power,7866.64
 2025-11-06,Nifty Private Bank,27811.35
 2025-11-07,Nifty Private Bank,27934.5
 2025-11-10,Nifty Private Bank,27946.4
@@ -26048,6 +26147,7 @@ Date,Index,Close
 2026-12-22,Nifty Private Bank,31222.15
 2026-12-23,Nifty Private Bank,31289.4
 2026-12-24,Nifty Private Bank,31260.45
+2026-12-28,Nifty Private Bank,31448.8
 2025-11-06,Nifty REITs & InvITs,1356.62
 2025-11-07,Nifty REITs & InvITs,1348.29
 2025-11-10,Nifty REITs & InvITs,1351.62
@@ -26328,6 +26428,7 @@ Date,Index,Close
 2026-12-22,Nifty REITs & InvITs,1373.05
 2026-12-23,Nifty REITs & InvITs,1380.22
 2026-12-24,Nifty REITs & InvITs,1383.01
+2026-12-28,Nifty REITs & InvITs,1384.2
 2026-07-29,Nifty REITs & InvITs 90:10,1427.05
 2026-07-30,Nifty REITs & InvITs 90:10,1429.62
 2026-07-31,Nifty REITs & InvITs 90:10,1426.08
@@ -26430,6 +26531,7 @@ Date,Index,Close
 2026-12-22,Nifty REITs & InvITs 90:10,1376.84
 2026-12-23,Nifty REITs & InvITs 90:10,1384.54
 2026-12-24,Nifty REITs & InvITs 90:10,1388.18
+2026-12-28,Nifty REITs & InvITs 90:10,1388.96
 2026-03-04,Nifty REITs & Realty,1747.03
 2026-03-05,Nifty REITs & Realty,1765.42
 2026-03-06,Nifty REITs & Realty,1758.57
@@ -26630,6 +26732,7 @@ Date,Index,Close
 2026-12-22,Nifty REITs & Realty,1922.15
 2026-12-23,Nifty REITs & Realty,1936.4
 2026-12-24,Nifty REITs & Realty,1924.45
+2026-12-28,Nifty REITs & Realty,1932.3
 2025-11-06,Nifty Realty,946.6
 2025-11-07,Nifty Realty,946.4
 2025-11-10,Nifty Realty,944.15
@@ -26910,6 +27013,7 @@ Date,Index,Close
 2026-12-22,Nifty Realty,924.45
 2026-12-23,Nifty Realty,933.9
 2026-12-24,Nifty Realty,915.75
+2026-12-28,Nifty Realty,924.05
 2026-06-15,Nifty Retail,2834.86
 2026-06-16,Nifty Retail,2851.35
 2026-06-17,Nifty Retail,2933.19
@@ -27043,6 +27147,7 @@ Date,Index,Close
 2026-12-22,Nifty Retail,3233.76
 2026-12-23,Nifty Retail,3254.77
 2026-12-24,Nifty Retail,3228.7
+2026-12-28,Nifty Retail,3242.87
 2025-11-06,Nifty Rural,15892.75
 2025-11-07,Nifty Rural,15862.2
 2025-11-10,Nifty Rural,15912.2
@@ -27323,6 +27428,7 @@ Date,Index,Close
 2026-12-22,Nifty Rural,15039.45
 2026-12-23,Nifty Rural,15106.6
 2026-12-24,Nifty Rural,14934.95
+2026-12-28,Nifty Rural,14979.75
 2025-11-06,Nifty Services Sector,33003.45
 2025-11-07,Nifty Services Sector,33028.7
 2025-11-10,Nifty Services Sector,33150.35
@@ -27603,6 +27709,7 @@ Date,Index,Close
 2026-12-22,Nifty Services Sector,33049.15
 2026-12-23,Nifty Services Sector,33030.95
 2026-12-24,Nifty Services Sector,32645.75
+2026-12-28,Nifty Services Sector,32865.85
 2025-11-06,Nifty Shariah 25,8248.5
 2025-11-07,Nifty Shariah 25,8203.45
 2025-11-10,Nifty Shariah 25,8240.7
@@ -27883,6 +27990,7 @@ Date,Index,Close
 2026-12-22,Nifty Shariah 25,8180.0
 2026-12-23,Nifty Shariah 25,8182.75
 2026-12-24,Nifty Shariah 25,8060.4
+2026-12-28,Nifty Shariah 25,8112.7
 2026-06-19,Nifty Small Finance Banks & Microfinance Institutions,1363.65
 2026-06-22,Nifty Small Finance Banks & Microfinance Institutions,1364.0
 2026-06-23,Nifty Small Finance Banks & Microfinance Institutions,1347.07
@@ -28012,6 +28120,7 @@ Date,Index,Close
 2026-12-22,Nifty Small Finance Banks & Microfinance Institutions,1046.78
 2026-12-23,Nifty Small Finance Banks & Microfinance Institutions,1056.9
 2026-12-24,Nifty Small Finance Banks & Microfinance Institutions,1070.13
+2026-12-28,Nifty Small Finance Banks & Microfinance Institutions,1065.21
 2025-11-06,Nifty Smallcap 250,17061.5
 2025-11-07,Nifty Smallcap 250,17020.05
 2025-11-10,Nifty Smallcap 250,17019.3
@@ -28292,6 +28401,7 @@ Date,Index,Close
 2026-12-22,Nifty Smallcap 250,17815.45
 2026-12-23,Nifty Smallcap 250,17970.7
 2026-12-24,Nifty Smallcap 250,17874.45
+2026-12-28,Nifty Smallcap 250,17822.85
 2025-11-06,Nifty Smallcap 50,8750.95
 2025-11-07,Nifty Smallcap 50,8737.8
 2025-11-10,Nifty Smallcap 50,8772.35
@@ -28572,6 +28682,7 @@ Date,Index,Close
 2026-12-22,Nifty Smallcap 50,10007.05
 2026-12-23,Nifty Smallcap 50,10139.45
 2026-12-24,Nifty Smallcap 50,10107.9
+2026-12-28,Nifty Smallcap 50,10098.05
 2026-01-01,Nifty Smallcap 500,18750.55
 2026-01-28,Nifty Smallcap 500,17456.75
 2026-01-29,Nifty Smallcap 500,17507.74
@@ -28797,6 +28908,7 @@ Date,Index,Close
 2026-12-22,Nifty Smallcap 500,20124.55
 2026-12-23,Nifty Smallcap 500,20282.25
 2026-12-24,Nifty Smallcap 500,20187.75
+2026-12-28,Nifty Smallcap 500,20130.45
 2025-11-06,Nifty Smallcap250 Momentum Quality 100,45132.7
 2025-11-07,Nifty Smallcap250 Momentum Quality 100,45004.65
 2025-11-10,Nifty Smallcap250 Momentum Quality 100,45224.5
@@ -29077,6 +29189,7 @@ Date,Index,Close
 2026-12-22,Nifty Smallcap250 Momentum Quality 100,48207.7
 2026-12-23,Nifty Smallcap250 Momentum Quality 100,48684.65
 2026-12-24,Nifty Smallcap250 Momentum Quality 100,48458.0
+2026-12-28,Nifty Smallcap250 Momentum Quality 100,48408.2
 2025-11-06,Nifty Smallcap250 Quality 50,26048.1
 2025-11-07,Nifty Smallcap250 Quality 50,25956.05
 2025-11-10,Nifty Smallcap250 Quality 50,26091.15
@@ -29357,6 +29470,7 @@ Date,Index,Close
 2026-12-22,Nifty Smallcap250 Quality 50,24568.75
 2026-12-23,Nifty Smallcap250 Quality 50,24656.5
 2026-12-24,Nifty Smallcap250 Quality 50,24567.15
+2026-12-28,Nifty Smallcap250 Quality 50,24563.7
 2026-06-19,Nifty Sugar & Ethanol,2428.69
 2026-06-22,Nifty Sugar & Ethanol,2454.53
 2026-06-23,Nifty Sugar & Ethanol,2421.64
@@ -29486,6 +29600,7 @@ Date,Index,Close
 2026-12-22,Nifty Sugar & Ethanol,2282.13
 2026-12-23,Nifty Sugar & Ethanol,2284.47
 2026-12-24,Nifty Sugar & Ethanol,2275.57
+2026-12-28,Nifty Sugar & Ethanol,2264.71
 2026-06-15,Nifty Telecommunications,3696.97
 2026-06-16,Nifty Telecommunications,3701.61
 2026-06-17,Nifty Telecommunications,3728.53
@@ -29619,6 +29734,7 @@ Date,Index,Close
 2026-12-22,Nifty Telecommunications,3409.62
 2026-12-23,Nifty Telecommunications,3432.17
 2026-12-24,Nifty Telecommunications,3393.89
+2026-12-28,Nifty Telecommunications,3401.94
 2025-11-06,Nifty Top 10 Equal Weight,9682.7
 2025-11-07,Nifty Top 10 Equal Weight,9628.4
 2025-11-10,Nifty Top 10 Equal Weight,9694.5
@@ -29899,6 +30015,7 @@ Date,Index,Close
 2026-12-22,Nifty Top 10 Equal Weight,9339.05
 2026-12-23,Nifty Top 10 Equal Weight,9350.0
 2026-12-24,Nifty Top 10 Equal Weight,9254.55
+2026-12-28,Nifty Top 10 Equal Weight,9298.5
 2025-11-06,Nifty Top 15 Equal Weight,10753.05
 2025-11-07,Nifty Top 15 Equal Weight,10734.9
 2025-11-10,Nifty Top 15 Equal Weight,10790.85
@@ -30179,6 +30296,7 @@ Date,Index,Close
 2026-12-22,Nifty Top 15 Equal Weight,10519.4
 2026-12-23,Nifty Top 15 Equal Weight,10537.8
 2026-12-24,Nifty Top 15 Equal Weight,10406.95
+2026-12-28,Nifty Top 15 Equal Weight,10459.75
 2025-11-06,Nifty Top 20 Equal Weight,9434.25
 2025-11-07,Nifty Top 20 Equal Weight,9417.85
 2025-11-10,Nifty Top 20 Equal Weight,9466.9
@@ -30459,6 +30577,7 @@ Date,Index,Close
 2026-12-22,Nifty Top 20 Equal Weight,9539.45
 2026-12-23,Nifty Top 20 Equal Weight,9568.65
 2026-12-24,Nifty Top 20 Equal Weight,9448.5
+2026-12-28,Nifty Top 20 Equal Weight,9505.8
 2025-11-06,Nifty Total Market,13219.55
 2025-11-07,Nifty Total Market,13226.0
 2025-11-10,Nifty Total Market,13264.95
@@ -30739,6 +30858,7 @@ Date,Index,Close
 2026-12-22,Nifty Total Market,13399.1
 2026-12-23,Nifty Total Market,13450.4
 2026-12-24,Nifty Total Market,13333.05
+2026-12-28,Nifty Total Market,13370.95
 2025-11-06,Nifty Total Market Momentum Quality 50,42926.47
 2025-11-07,Nifty Total Market Momentum Quality 50,42796.71
 2025-11-10,Nifty Total Market Momentum Quality 50,43093.0
@@ -31019,6 +31139,7 @@ Date,Index,Close
 2026-12-22,Nifty Total Market Momentum Quality 50,44505.2
 2026-12-23,Nifty Total Market Momentum Quality 50,44850.85
 2026-12-24,Nifty Total Market Momentum Quality 50,44271.95
+2026-12-28,Nifty Total Market Momentum Quality 50,44114.55
 2025-11-06,Nifty Transportation & Logistics,25326.35
 2025-11-07,Nifty Transportation & Logistics,25397.4
 2025-11-10,Nifty Transportation & Logistics,25405.0
@@ -31299,6 +31420,7 @@ Date,Index,Close
 2026-12-22,Nifty Transportation & Logistics,26369.15
 2026-12-23,Nifty Transportation & Logistics,26647.65
 2026-12-24,Nifty Transportation & Logistics,26276.25
+2026-12-28,Nifty Transportation & Logistics,26386.65
 2025-11-06,Nifty Waves,1984.55
 2025-11-07,Nifty Waves,1978.27
 2025-11-10,Nifty Waves,1963.6
@@ -31579,6 +31701,7 @@ Date,Index,Close
 2026-12-22,Nifty Waves,1707.05
 2026-12-23,Nifty Waves,1708.3
 2026-12-24,Nifty Waves,1709.0
+2026-12-28,Nifty Waves,1692.35
 2025-11-06,Nifty100 ESG Sector Leaders,4248.95
 2025-11-07,Nifty100 ESG Sector Leaders,4246.2
 2025-11-10,Nifty100 ESG Sector Leaders,4261.95
@@ -31859,6 +31982,7 @@ Date,Index,Close
 2026-12-22,Nifty100 ESG Sector Leaders,4154.6
 2026-12-23,Nifty100 ESG Sector Leaders,4169.75
 2026-12-24,Nifty100 ESG Sector Leaders,4128.05
+2026-12-28,Nifty100 ESG Sector Leaders,4144.95
 2025-11-06,Nifty100 Equal Weight,33568.25
 2025-11-07,Nifty100 Equal Weight,33618.05
 2025-11-10,Nifty100 Equal Weight,33670.95
@@ -32139,6 +32263,7 @@ Date,Index,Close
 2026-12-22,Nifty100 Equal Weight,34689.25
 2026-12-23,Nifty100 Equal Weight,34833.15
 2026-12-24,Nifty100 Equal Weight,34490.35
+2026-12-28,Nifty100 Equal Weight,34603.6
 2025-11-06,Nifty100 Liquid 15,7466.25
 2025-11-07,Nifty100 Liquid 15,7428.05
 2025-11-10,Nifty100 Liquid 15,7436.8
@@ -32419,6 +32544,7 @@ Date,Index,Close
 2026-12-22,Nifty100 Liquid 15,7911.4
 2026-12-23,Nifty100 Liquid 15,7921.85
 2026-12-24,Nifty100 Liquid 15,7844.35
+2026-12-28,Nifty100 Liquid 15,7889.15
 2025-11-06,Nifty100 Low Volatility 30,20568.15
 2025-11-07,Nifty100 Low Volatility 30,20539.0
 2025-11-10,Nifty100 Low Volatility 30,20655.05
@@ -32699,6 +32825,7 @@ Date,Index,Close
 2026-12-22,Nifty100 Low Volatility 30,20595.55
 2026-12-23,Nifty100 Low Volatility 30,20639.8
 2026-12-24,Nifty100 Low Volatility 30,20425.4
+2026-12-28,Nifty100 Low Volatility 30,20525.05
 2026-11-16,Nifty1000 Equal Weight,8158.8
 2026-11-17,Nifty1000 Equal Weight,8172.73
 2026-11-18,Nifty1000 Equal Weight,8099.09
@@ -32727,6 +32854,7 @@ Date,Index,Close
 2026-12-22,Nifty1000 Equal Weight,7960.05
 2026-12-23,Nifty1000 Equal Weight,7995.03
 2026-12-24,Nifty1000 Equal Weight,7959.41
+2026-12-28,Nifty1000 Equal Weight,7927.01
 2025-11-06,Nifty200 Alpha 30,25071.0
 2025-11-07,Nifty200 Alpha 30,25378.65
 2025-11-10,Nifty200 Alpha 30,25348.7
@@ -33007,6 +33135,7 @@ Date,Index,Close
 2026-12-22,Nifty200 Alpha 30,26009.8
 2026-12-23,Nifty200 Alpha 30,26092.5
 2026-12-24,Nifty200 Alpha 30,25992.1
+2026-12-28,Nifty200 Alpha 30,25921.25
 2025-11-06,Nifty200 Momentum 30,31213.95
 2025-11-07,Nifty200 Momentum 30,31417.05
 2025-11-10,Nifty200 Momentum 30,31538.1
@@ -33287,6 +33416,7 @@ Date,Index,Close
 2026-12-22,Nifty200 Momentum 30,30225.5
 2026-12-23,Nifty200 Momentum 30,30273.65
 2026-12-24,Nifty200 Momentum 30,30142.3
+2026-12-28,Nifty200 Momentum 30,30074.3
 2025-11-06,Nifty200 Value 30,13994.1
 2025-11-07,Nifty200 Value 30,14127.9
 2025-11-10,Nifty200 Value 30,14141.55
@@ -33567,6 +33697,7 @@ Date,Index,Close
 2026-12-22,Nifty200 Value 30,14409.3
 2026-12-23,Nifty200 Value 30,14458.45
 2026-12-24,Nifty200 Value 30,14423.05
+2026-12-28,Nifty200 Value 30,14463.2
 2025-11-06,Nifty50 Dividend Points,236.27
 2025-11-07,Nifty50 Dividend Points,244.25
 2025-11-10,Nifty50 Dividend Points,248.7
@@ -33832,6 +33963,7 @@ Date,Index,Close
 2026-12-22,Nifty50 Dividend Points,216.43
 2026-12-23,Nifty50 Dividend Points,216.43
 2026-12-24,Nifty50 Dividend Points,216.43
+2026-12-28,Nifty50 Dividend Points,216.43
 2025-11-06,Nifty50 PR 1x Inverse,203.45
 2025-11-07,Nifty50 PR 1x Inverse,203.65
 2025-11-10,Nifty50 PR 1x Inverse,203.05
@@ -34112,6 +34244,7 @@ Date,Index,Close
 2026-12-22,Nifty50 PR 1x Inverse,211.15
 2026-12-23,Nifty50 PR 1x Inverse,210.7
 2026-12-24,Nifty50 PR 1x Inverse,212.75
+2026-12-28,Nifty50 PR 1x Inverse,211.95
 2025-11-06,Nifty50 PR 2x Leverage,14134.35
 2025-11-07,Nifty50 PR 2x Leverage,14113.05
 2025-11-10,Nifty50 PR 2x Leverage,14197.8
@@ -34392,6 +34525,7 @@ Date,Index,Close
 2026-12-22,Nifty50 PR 2x Leverage,12986.8
 2026-12-23,Nifty50 PR 2x Leverage,13046.6
 2026-12-24,Nifty50 PR 2x Leverage,12793.4
+2026-12-28,Nifty50 PR 2x Leverage,12896.45
 2025-11-06,Nifty50 Shariah,4623.45
 2025-11-07,Nifty50 Shariah,4614.7
 2025-11-10,Nifty50 Shariah,4630.0
@@ -34672,6 +34806,7 @@ Date,Index,Close
 2026-12-22,Nifty50 Shariah,4485.5
 2026-12-23,Nifty50 Shariah,4495.3
 2026-12-24,Nifty50 Shariah,4426.8
+2026-12-28,Nifty50 Shariah,4463.45
 2025-11-06,Nifty50 TR 1x Inverse,166.55
 2025-11-07,Nifty50 TR 1x Inverse,166.65
 2025-11-10,Nifty50 TR 1x Inverse,166.15
@@ -34952,6 +35087,7 @@ Date,Index,Close
 2026-12-22,Nifty50 TR 1x Inverse,171.15
 2026-12-23,Nifty50 TR 1x Inverse,170.8
 2026-12-24,Nifty50 TR 1x Inverse,172.45
+2026-12-28,Nifty50 TR 1x Inverse,171.8
 2025-11-06,Nifty50 TR 2x Leverage,21128.7
 2025-11-07,Nifty50 TR 2x Leverage,21110.1
 2025-11-10,Nifty50 TR 2x Leverage,21244.25
@@ -35232,6 +35368,7 @@ Date,Index,Close
 2026-12-22,Nifty50 TR 2x Leverage,19832.35
 2026-12-23,Nifty50 TR 2x Leverage,19923.7
 2026-12-24,Nifty50 TR 2x Leverage,19537.05
+2026-12-28,Nifty50 TR 2x Leverage,19694.4
 2025-11-06,Nifty50 USD,9973.47
 2025-11-07,Nifty50 USD,9962.38
 2025-11-10,Nifty50 USD,9990.43
@@ -35792,6 +35929,7 @@ Date,Index,Close
 2026-12-22,Nifty50 Value 20,12415.4
 2026-12-23,Nifty50 Value 20,12423.85
 2026-12-24,Nifty50 Value 20,12341.9
+2026-12-28,Nifty50 Value 20,12397.0
 2026-07-14,Nifty500 Ahimsa,3706.44
 2026-07-15,Nifty500 Ahimsa,3710.46
 2026-07-16,Nifty500 Ahimsa,3708.65
@@ -35905,6 +36043,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Ahimsa,3643.72
 2026-12-23,Nifty500 Ahimsa,3650.82
 2026-12-24,Nifty500 Ahimsa,3609.81
+2026-12-28,Nifty500 Ahimsa,3617.8
 2025-11-06,Nifty500 Equal Weight,14380.4
 2025-11-07,Nifty500 Equal Weight,14375.9
 2025-11-10,Nifty500 Equal Weight,14389.1
@@ -36185,6 +36324,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Equal Weight,14359.15
 2026-12-23,Nifty500 Equal Weight,14441.0
 2026-12-24,Nifty500 Equal Weight,14331.5
+2026-12-28,Nifty500 Equal Weight,14327.95
 2025-11-06,Nifty500 Flexicap Quality 30,10566.42
 2025-11-07,Nifty500 Flexicap Quality 30,10563.68
 2025-11-10,Nifty500 Flexicap Quality 30,10657.05
@@ -36465,6 +36605,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Flexicap Quality 30,10145.7
 2026-12-23,Nifty500 Flexicap Quality 30,10112.2
 2026-12-24,Nifty500 Flexicap Quality 30,9956.6
+2026-12-28,Nifty500 Flexicap Quality 30,10006.1
 2026-08-27,Nifty500 Growth 50,34495.45
 2026-08-28,Nifty500 Growth 50,34525.41
 2026-08-31,Nifty500 Growth 50,34588.96
@@ -36546,6 +36687,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Growth 50,34346.0
 2026-12-23,Nifty500 Growth 50,34578.81
 2026-12-24,Nifty500 Growth 50,34322.83
+2026-12-28,Nifty500 Growth 50,34359.68
 2025-11-06,Nifty500 Healthcare,18982.93
 2025-11-07,Nifty500 Healthcare,18912.21
 2025-11-10,Nifty500 Healthcare,18932.15
@@ -36826,6 +36968,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Healthcare,24779.15
 2026-12-23,Nifty500 Healthcare,24914.45
 2026-12-24,Nifty500 Healthcare,24789.7
+2026-12-28,Nifty500 Healthcare,24852.05
 2025-11-06,Nifty500 LargeMidSmall Equal-Cap Weighted,17996.4
 2025-11-07,Nifty500 LargeMidSmall Equal-Cap Weighted,18008.1
 2025-11-10,Nifty500 LargeMidSmall Equal-Cap Weighted,18055.5
@@ -37106,6 +37249,7 @@ Date,Index,Close
 2026-12-22,Nifty500 LargeMidSmall Equal-Cap Weighted,18476.8
 2026-12-23,Nifty500 LargeMidSmall Equal-Cap Weighted,18569.75
 2026-12-24,Nifty500 LargeMidSmall Equal-Cap Weighted,18420.3
+2026-12-28,Nifty500 LargeMidSmall Equal-Cap Weighted,18449.35
 2025-11-06,Nifty500 Low Volatility 50,22606.8
 2025-11-07,Nifty500 Low Volatility 50,22657.9
 2025-11-10,Nifty500 Low Volatility 50,22745.45
@@ -37386,6 +37530,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Low Volatility 50,22811.95
 2026-12-23,Nifty500 Low Volatility 50,22827.1
 2026-12-24,Nifty500 Low Volatility 50,22615.3
+2026-12-28,Nifty500 Low Volatility 50,22714.4
 2025-11-06,Nifty500 Momentum 50,53429.3
 2025-11-07,Nifty500 Momentum 50,53834.45
 2025-11-10,Nifty500 Momentum 50,53976.2
@@ -37666,6 +37811,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Momentum 50,55356.75
 2026-12-23,Nifty500 Momentum 50,55588.6
 2026-12-24,Nifty500 Momentum 50,55376.25
+2026-12-28,Nifty500 Momentum 50,55138.8
 2025-11-06,Nifty500 Multicap 50:25:25,16339.65
 2025-11-07,Nifty500 Multicap 50:25:25,16345.9
 2025-11-10,Nifty500 Multicap 50:25:25,16391.7
@@ -37946,6 +38092,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Multicap 50:25:25,16699.8
 2026-12-23,Nifty500 Multicap 50:25:25,16775.0
 2026-12-24,Nifty500 Multicap 50:25:25,16633.75
+2026-12-28,Nifty500 Multicap 50:25:25,16670.15
 2025-11-06,Nifty500 Multicap India Manufacturing 50:30:20,15808.1
 2025-11-07,Nifty500 Multicap India Manufacturing 50:30:20,15793.25
 2025-11-10,Nifty500 Multicap India Manufacturing 50:30:20,15874.5
@@ -38226,6 +38373,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Multicap India Manufacturing 50:30:20,17067.2
 2026-12-23,Nifty500 Multicap India Manufacturing 50:30:20,17108.4
 2026-12-24,Nifty500 Multicap India Manufacturing 50:30:20,16985.6
+2026-12-28,Nifty500 Multicap India Manufacturing 50:30:20,17014.0
 2025-11-06,Nifty500 Multicap Infrastructure 50:30:20,14442.75
 2025-11-07,Nifty500 Multicap Infrastructure 50:30:20,14342.75
 2025-11-10,Nifty500 Multicap Infrastructure 50:30:20,14376.3
@@ -38506,6 +38654,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Multicap Infrastructure 50:30:20,14244.2
 2026-12-23,Nifty500 Multicap Infrastructure 50:30:20,14312.8
 2026-12-24,Nifty500 Multicap Infrastructure 50:30:20,14166.0
+2026-12-28,Nifty500 Multicap Infrastructure 50:30:20,14250.55
 2025-11-06,Nifty500 Multicap Momentum Quality 50,42057.2
 2025-11-07,Nifty500 Multicap Momentum Quality 50,42220.3
 2025-11-10,Nifty500 Multicap Momentum Quality 50,42443.65
@@ -38786,6 +38935,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Multicap Momentum Quality 50,41214.25
 2026-12-23,Nifty500 Multicap Momentum Quality 50,41354.65
 2026-12-24,Nifty500 Multicap Momentum Quality 50,40911.8
+2026-12-28,Nifty500 Multicap Momentum Quality 50,40948.7
 2025-11-06,Nifty500 Multifactor MQVLv 50,31563.0
 2025-11-07,Nifty500 Multifactor MQVLv 50,31735.75
 2025-11-10,Nifty500 Multifactor MQVLv 50,31889.95
@@ -39066,6 +39216,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Multifactor MQVLv 50,29899.65
 2026-12-23,Nifty500 Multifactor MQVLv 50,29987.65
 2026-12-24,Nifty500 Multifactor MQVLv 50,29813.5
+2026-12-28,Nifty500 Multifactor MQVLv 50,29864.75
 2025-11-06,Nifty500 Quality 50,19176.05
 2025-11-07,Nifty500 Quality 50,19148.95
 2025-11-10,Nifty500 Quality 50,19227.5
@@ -39346,6 +39497,7 @@ Date,Index,Close
 2026-12-22,Nifty500 Quality 50,19201.1
 2026-12-23,Nifty500 Quality 50,19175.95
 2026-12-24,Nifty500 Quality 50,18954.6
+2026-12-28,Nifty500 Quality 50,18982.0
 2025-11-06,Nifty500 Shariah,7061.05
 2025-11-07,Nifty500 Shariah,7047.1
 2025-11-10,Nifty500 Shariah,7072.35
@@ -39626,3 +39778,4 @@ Date,Index,Close
 2026-12-22,Nifty500 Shariah,7021.25
 2026-12-23,Nifty500 Shariah,7042.1
 2026-12-24,Nifty500 Shariah,6955.8
+2026-12-28,Nifty500 Shariah,6990.8
