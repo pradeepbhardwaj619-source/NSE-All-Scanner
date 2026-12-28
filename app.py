@@ -325,11 +325,30 @@ def fig_stock_weekly(d, row, w_lb_num):
     return style_fig(fig, 600)
 
 
+def add_52w_dist(d):
+    out = d.copy()
+    if "Dist_52WH" in out.columns and out["Dist_52WH"].notna().any():
+        out["From_52WH"] = pd.to_numeric(out["Dist_52WH"], errors="coerce").round(2) + 0.0
+    elif "W_PrevHigh52" in out.columns and "Price" in out.columns:
+        p = pd.to_numeric(out["Price"], errors="coerce")
+        hi_prev = pd.to_numeric(out["W_PrevHigh52"], errors="coerce")
+        hi_eff = np.maximum(hi_prev, p)
+        valid = p.notna() & hi_prev.notna() & (hi_prev > 0) & (hi_eff > 0)
+        out["From_52WH"] = ((p / hi_eff.where(valid) - 1.0) * 100.0).round(2) + 0.0
+    elif "W_DistBO52" in out.columns:
+        wd = pd.to_numeric(out["W_DistBO52"], errors="coerce")
+        out["From_52WH"] = ((-np.maximum(0.0, wd)).where(wd.notna()).round(2) + 0.0)
+    else:
+        out["From_52WH"] = np.nan
+    return out
+
+
 TOP_OPTS = {"Top 1": 1, "Top 2": 2, "Top 3": 3, "Top 4": 4, "Top 5": 5, "Top 7": 7,
             "Top 10": 10, "Sab (jo beat kar rahe)": 999}
 
 try:
     df, updated = load()
+    df = add_52w_dist(df)
 except FileNotFoundError:
     st.error("data.csv nahi mila. GitHub > Actions > 'Update Data' > Run workflow chalao.")
     st.stop()
@@ -405,6 +424,10 @@ sb.subheader("RSI")
 rsi_d = sb.slider("RSI Daily", 0, 100, (0, 100))
 rsi_w = sb.slider("RSI Weekly", 0, 100, (0, 100))
 rsi_m = sb.slider("RSI Monthly", 0, 100, (0, 100))
+dist_52w = sb.slider(
+    "52W High se doori (%)", -100, 0, (-100, 0), 1,
+    help="0% = 52W High par. Jaise (-10, 0) = 10% ke andar; (-25, 0) = 25% ke andar.",
+)
 
 sb.subheader("Price above EMA")
 ema_sel = {}
@@ -536,6 +559,12 @@ if rsi_w != (0, 100):
     f = f[f["RSI_W"].between(*rsi_w)]
 if rsi_m != (0, 100):
     f = f[f["RSI_M"].between(*rsi_m)]
+
+if dist_52w != (-100, 0):
+    if "From_52WH" in df.columns and df["From_52WH"].notna().any():
+        f = f[f["From_52WH"].notna() & f["From_52WH"].between(*dist_52w)]
+    else:
+        st.warning("52W High data abhi `data.csv` me nahi hai, isliye 52W High filter off hai.")
 
 for tf, periods in ema_sel.items():
     for p in periods:
@@ -741,6 +770,8 @@ for extra in ["DaysSinceLow", "Low20D", "SwingRisk"]:
 if "Stage" in f.columns:
     cols += ["Stage", "Stage Warnings", "SMA200_S20"]
 cols += [rs_col]
+if "From_52WH" in f.columns:
+    cols += ["From_52WH"]
 if "MRS" in f.columns:
     cols += ["RS Line", "MRS", "MRS_Chg4", "MRS_WeeksPos"]
     if "MRS_NewHigh" in f.columns:
@@ -758,6 +789,7 @@ rename = {
     "W_Close": "W Close", "W_Ret": "W Chg %", w_prev_col: f"Prev {w_lb_num}W High",
     w_dist_col: f"To {w_lb_num}W High %", "W_VolRatio": "W Vol x (20W)", "W_Body": "W Body %",
     "W_Days": "W Days", "W_EndDate": "W End", "W_LastTrade": "W Last Day",
+    "From_52WH": "52W High %",
 }
 if has_prev:
     rename[prev_col] = "RS Prev"
@@ -901,16 +933,16 @@ with t_stk:
 
         if is_weekly and w_have_lb:
             focus = ["Stock", "26W", "W Close", "W Chg %", "W Setup", f"Prev {w_lb_num}W High",
-                     f"To {w_lb_num}W High %", "W Vol x (20W)", "W Body %", "W Days", "W End", "RS 3M", "Stage", "RS Line", "Sector"]
+                     f"To {w_lb_num}W High %", "W Vol x (20W)", "W Body %", "W Days", "W End", "52W High %", "RS 3M", "Stage", "RS Line", "Sector"]
         else:
-            focus = ["Stock", "60D", "Price", "RS 3M", "RS Trend", "Stage", "RS Line", "Setup", "Dist to 20D High %", "Vol x", "Sector"]
+            focus = ["Stock", "60D", "Price", "52W High %", "RS 3M", "RS Trend", "Stage", "RS Line", "Setup", "Dist to 20D High %", "Vol x", "Sector"]
             if "Setup Type" in vis.columns and (setup_mode != "Off" or qv in ("pullback", "squeeze")):
-                focus = ["Stock", "60D", "Price", "Setup Type", "HV date", "HV body %", "20/50 gap %", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
+                focus = ["Stock", "60D", "Price", "52W High %", "Setup Type", "HV date", "HV body %", "20/50 gap %", "Entry", "SL", "Target", "Risk %", "RS 3M", "Stage", "RS Line", "Sector"]
             elif qv == "breakout":
-                focus = ["Stock", "60D", "Price", "Setup", "Prev 20D High", "Dist to 20D High %", "Vol x", "Setup Type",
+                focus = ["Stock", "60D", "Price", "52W High %", "Setup", "Prev 20D High", "Dist to 20D High %", "Vol x", "Setup Type",
                          "Entry", "SL", "Target", "HV body %", "RS 3M", "Stage", "RS Line", "Sector"]
             elif qv == "w_breakout" and w_have_lb:
-                focus = ["Stock", "60D", "Price", "W Setup", f"Prev {w_lb_num}W High", "W Vol x (20W)",
+                focus = ["Stock", "60D", "Price", "52W High %", "W Setup", f"Prev {w_lb_num}W High", "W Vol x (20W)",
                          "W Body %", "W End", "RS 3M", "Stage", "RS Line", "Sector"]
 
         view = vis if full_view else vis[[c for c in focus if c in vis.columns]]
@@ -945,6 +977,8 @@ with t_stk:
             cfg["20/50 gap %"] = cc.NumberColumn("20/50 gap %", format="%.1f")
         if "Risk %" in view.columns:
             cfg["Risk %"] = cc.NumberColumn("Risk %", format="%.1f")
+        if "52W High %" in view.columns:
+            cfg["52W High %"] = cc.NumberColumn("52W High %", format="%.1f")
         sel_row = None
         tbl_key = "stk_tbl_w" if is_weekly else "stk_tbl_d"
         try:
@@ -988,6 +1022,8 @@ with t_stk:
                     tags.append(r_["RS Line"])
                 if "Setup Type" in f.columns and isinstance(r_.get("Setup Type"), str) and r_.get("Setup Type") != "-":
                     tags.append(r_["Setup Type"])
+            if pd.notna(r_.get("From_52WH")):
+                tags.append(f"52WH {r_['From_52WH']:.1f}%")
             st.markdown(f'<div class="stock-head"><span class="name">{pick}</span>'
                         + "".join(f'<span class="tag">{t}</span>' for t in tags if t and t != "-") + "</div>", unsafe_allow_html=True)
             ohlc = get_ohlc(pick)
@@ -1079,6 +1115,7 @@ with st.expander("ℹ️ Columns ka matlab"):
         "- **Stage** (200 DMA ke slope se): 1 Base, 1 Late, 2 Advancing, 2 Weakening, 3 Top, 4 Decline.\n"
         "- **RS Line / MRS** = stock/index ratio apne 52 hafte ke average se. 0 se upar = index se behtar.\n"
         "- **To 20D high %** = price 20D high se kitna neeche (minus = upar).\n"
+        "- **52W High %** = price apne 52W high se kitna % neeche hai (`0.0` = 52W high par). Exact `Dist_52WH` na hone par `W_PrevHigh52` aur `Price` se approximate niklta hai.\n"
         "- **Weekly Breakout (Completed Week)** = Mon-Thu ya Fri close se pehle pichle completed Friday week ka data; Fri post-close / Sat-Sun ko naya week update hota hai. **W Vol x (20W)** = weekly volume / pichle 20 completed hafton ka avg volume. **W Body %** = `(Close - Open) / (High - Low) × 100` (bullish > 60%).\n"
         "- **Setup**: HV Base Breakout (Entry = base high, SL = base low) ya HV Pullback (Entry = close, SL = swing low). Target = Entry + R:R x risk.\n"
         "- Market cap sirf top 1500 liquid stocks ka hai. 3 mahine se nayi listing ka RS nahi banta."
